@@ -127,7 +127,21 @@ tests after independent review and the actual Chinese-heading reproduction.
 Development identity/manual are 2.5.2;
 the public release and update feed remain 2.5.1.
 
-Next: complete the integrated source suite (running) and native packaging gates.
+The complete 2.5.2 source application self-test passed, including all four fresh
+CSV/restore formats, manual/version identity and export/engineering checks.
+
+The first native Windows PR run
+[47048458019](https://github.com/swarajsuman321-dev/Analizer/actions/runs/47048458019)
+passed initial native interaction checks, all 12 coordinate-review tests and all
+16 CSV tests. Full discovery then exited with Windows access violation
+3221225477 in the existing desktop offscreen-cursor restoration test. Packaging,
+installer, packaged acceptance and update/recovery gates did not run; no new
+download was produced. Its diagnostics contain only the abruptly ending build
+log. Enable Python fault handling for the next native run to capture the crash
+location; do not dismiss this failure or treat the build as validated.
+
+Next: complete the integrated source suite (running), diagnose the native crash
+and finish all Windows packaging gates.
 Do not silently rewrite restored sample coordinates: deliberate
 sample imports and failed legacy clock detection are not distinguished in old
 workspace data.
