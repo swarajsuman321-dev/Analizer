@@ -129,6 +129,8 @@ the public release and update feed remain 2.5.1.
 
 The complete 2.5.2 source application self-test passed, including all four fresh
 CSV/restore formats, manual/version identity and export/engineering checks.
+The complete Linux source suite also passed: 640 tests in 488.043 seconds,
+635 passed and five native-Windows-only skips, no failures or expected failures.
 
 The first native Windows PR run
 [47048458019](https://github.com/swarajsuman321-dev/Analizer/actions/runs/47048458019)
@@ -140,8 +142,25 @@ download was produced. Its diagnostics contain only the abruptly ending build
 log. Enable Python fault handling for the next native run to capture the crash
 location; do not dismiss this failure or treat the build as validated.
 
-Next: complete the integrated source suite (running), diagnose the native crash
-and finish all Windows packaging gates.
+Fault-enabled rerun
+[47049321585](https://github.com/swarajsuman321-dev/Analizer/actions/runs/47049321585)
+reproduced the access violation. Its stack locates the fault in
+`ThemeController.apply` at the global `QApplication.setStyleSheet` call, while
+constructing the next workbench in test setup, before the cursor test body.
+The preceding legacy workspace-restoration test passed. This narrows the
+investigation to window/style lifetime rather than CSV parsing.
+
+A bounded follow-up found five standalone coordinate dialogs left pending
+DeferredDelete in the new tests. Their teardown now explicitly drains deferred
+deletions and asserts that no coordinate dialog survives. The 12 coordinate
+tests plus both relevant desktop cursor/restore tests pass together (14 tests).
+This is a test-cleanup correction, not an established cause of the native crash;
+no product lifetime changes are justified without its execution stack.
+
+Next: rerun native discovery with the verified dialog-test cleanup to isolate
+its effect, then finish all Windows packaging gates. Consider a product change
+only if supported by the remaining native evidence. The complete source gate
+has finished successfully.
 Do not silently rewrite restored sample coordinates: deliberate
 sample imports and failed legacy clock detection are not distinguished in old
 workspace data.

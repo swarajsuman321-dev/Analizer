@@ -11,7 +11,7 @@ import zipfile
 
 import numpy as np
 import pandas as pd
-from PySide6 import QtWidgets
+from PySide6 import QtCore, QtWidgets
 
 from app_channel_store import Channel, ChannelStore, Dataset
 from app_coordinate_import import (CoordinateChoice, CoordinateImportDialog,
@@ -48,6 +48,12 @@ class CoordinateImportTests(unittest.TestCase):
                 self.wait_workers()
             self.window.close()
         self.app.processEvents()
+        # The manual event loop does not dispatch deleteLater by itself for
+        # standalone dialogs. Finish their destruction within the owning test.
+        QtCore.QCoreApplication.sendPostedEvents(None, QtCore.QEvent.Type.DeferredDelete)
+        self.app.processEvents()
+        self.assertFalse(any(isinstance(widget, CoordinateImportDialog)
+                             for widget in self.app.topLevelWidgets()))
         self.assertEqual(self.errors, [])
 
     def make_window(self):
