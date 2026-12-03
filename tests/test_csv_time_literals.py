@@ -14,9 +14,9 @@ from app_ingestion import ingest, ingest_table, read_tables
 
 class CsvTimeLiteralTests(unittest.TestCase):
     def test_bom_chinese_time_heading_preserves_irregular_clock_duplicates_and_gaps(self):
-        stamps = ['2026-12-02 13:09:26.035', '2026-12-02 13:09:26.134',
-                  '2026-12-02 13:09:26.134', '2026-12-02 13:09:26.236',
-                  '2026-12-02 13:11:26.236', '2026-12-02 13:11:26.236123']
+        stamps = ['2001-02-03 04:05:06.700', '2001-02-03 04:05:06.799',
+                  '2001-02-03 04:05:06.799', '2001-02-03 04:05:06.901',
+                  '2001-02-03 04:07:06.901', '2001-02-03 04:07:06.901123']
         seconds = [0, .099, .099, .201, 120.201, 120.201123]
         with tempfile.TemporaryDirectory() as root:
             path = Path(root) / 'device-state.csv'
@@ -29,7 +29,7 @@ class CsvTimeLiteralTests(unittest.TestCase):
             channel = store.channels[ids[0]]
             self.assertEqual((channel.coordinate_kind, channel.coordinate_unit), ('time', 'min'))
             self.assertEqual(channel.attributes['coordinate_column'], source.columns[0])
-            self.assertEqual(channel.attributes['time_origin'], '2026-12-02T13:09:26.035000')
+            self.assertEqual(channel.attributes['time_origin'], '2001-02-03T04:05:06.700000')
             np.testing.assert_allclose(channel.x * 60, seconds, rtol=0, atol=1e-10)
             np.testing.assert_array_equal(channel.y, [1, 2, 3, 4, 5, 6])
             pd.testing.assert_frame_equal(next(iter(store.datasets.values())).frame, source)
@@ -213,7 +213,7 @@ class CsvTimeLiteralTests(unittest.TestCase):
                     np.testing.assert_array_equal(channel.x, [0, 1, 2])
 
     def test_utf8_bom_before_datetime_heading_with_excel_timestamp_literals(self):
-        text=['="2026-10-31 00:00:00.001"','="2026-10-31 00:00:00.099"','="2026-10-31 00:02:19.600"']
+        text=['="2001-02-03 04:00:00.001"','="2001-02-03 04:00:00.099"','="2001-02-03 04:02:00.501"']
         with tempfile.TemporaryDirectory() as root:
             path=Path(root)/'bom-clock.csv'
             pd.DataFrame({'datetime':text,'Speed [RPM]':[0,10,20]}).to_csv(path,index=False,encoding='utf-8-sig')
@@ -222,8 +222,8 @@ class CsvTimeLiteralTests(unittest.TestCase):
             self.assertEqual(len(ids),1)
             channel=store.channels[ids[0]]
             self.assertEqual(channel.coordinate_kind,'time')
-            self.assertEqual(channel.attributes['time_origin'],'2026-10-31T00:00:00.001000')
-            np.testing.assert_allclose(channel.x,[0,.098/60,139.599/60],atol=1e-12)
+            self.assertEqual(channel.attributes['time_origin'],'2001-02-03T04:00:00.001000')
+            np.testing.assert_allclose(channel.x,[0,.098/60,120.5/60],atol=1e-12)
             self.assertEqual(next(iter(store.datasets.values())).frame.iloc[:,0].tolist(),text)
             self.assertEqual(path.read_bytes(),original)
 
@@ -252,9 +252,9 @@ class CsvTimeLiteralTests(unittest.TestCase):
             np.testing.assert_array_equal(channel.x,[0,1])
 
     def test_wrapped_millisecond_timestamps_through_both_import_paths(self):
-        text = ['="2026-10-30 13:00:37.349"',
-                '="2026-10-30 13:00:37.351"',
-                '="2026-10-30 13:09:28.4252"']
+        text = ['="2001-02-03 05:00:00.123"',
+                '="2001-02-03 05:00:00.125"',
+                '="2001-02-03 05:03:00.5798"']
         with tempfile.TemporaryDirectory() as root:
             path = Path(root)/'instrument.csv'
             pd.DataFrame({'timestamp': text, 'Power [W]': [1., 2., 3.]}).to_csv(path, index=False)
@@ -271,7 +271,7 @@ class CsvTimeLiteralTests(unittest.TestCase):
             self.assertEqual(channel.coordinate_kind, 'time')
             self.assertEqual(channel.coordinate_unit, 'min')
             self.assertEqual(channel.attributes['time_origin'], expected[0].isoformat())
-            np.testing.assert_allclose(channel.x, [0, .002/60, 8.85127], atol=1e-10)
+            np.testing.assert_allclose(channel.x, [0, .002/60, 180.4568/60], atol=1e-10)
             self.assertEqual(next(iter(store.datasets.values())).frame['timestamp'].tolist(), text)
 
     def test_wrapped_separate_date_and_clock_with_invalid_row(self):
