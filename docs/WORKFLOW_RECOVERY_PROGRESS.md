@@ -1,41 +1,60 @@
 # Analysis workflow recovery
 
-Published release: **2.5.1**, independently verified on 2 November 2026.
-Current release branch: `release/2.5.1`; recovered development branch:
+Published release: **2.5.2**, independently verified on 3 December 2026.
+Current release branch: `release/2.5.2`; recovered development branch:
 `feature/recover-analysis-workflow`.
 
-## 3 December 2026: 2.5.2 publication authorized
+## 3 December 2026: 2.5.2 released and independently verified
 
-The user explicitly requested release of the corrected version after receiving
-the verified development build. PR #3 was squash-merged to main as
-`aab064ad337fdfe9fe4bd8fd34a3ee95f314cbc9` with a normal release commit message.
-[Release run 47067501117](https://github.com/swarajsuman321-dev/Analizer/actions/runs/47067501117)
-started the existing main-branch Windows gates. Initial update/interaction checks
-passed; the full native test/build stage is running at this checkpoint.
-Application code remains the validated 2.5.2 implementation. Current test
-fixtures use independently chosen synthetic dates and spans.
+The user explicitly requested publication after receiving the verified timing
+fix. PR #3 was squash-merged to main as
+`aab064ad337fdfe9fe4bd8fd34a3ee95f314cbc9`.
+[Windows release run 47067501117](https://github.com/swarajsuman321-dev/Analizer/actions/runs/47067501117)
+completed successfully and published the immutable
+[v2.5.2 release](https://github.com/swarajsuman321-dev/Analizer/releases/tag/v2.5.2)
+as the latest version. The public tag resolves to that exact tested source.
 
-The public release is still 2.5.1 at this checkpoint. Publish 2.5.2 only after
-the native tests, all frozen smoke checks, installer lifecycle, three packaged
-recording editions, actual update/recovery checks and permanent native evidence
-assembly pass. Verify the published tag, all binary sizes/hashes, each latest
-and versioned update feed, complete portable ZIP and matching manual afterward.
-Release preparation and limits are recorded in `docs/RELEASE_2.5.2.md`.
-Fresh release preparation passed all seven release/evidence regressions and all
-four manual/UI checks. No application changes were made for publication.
+The final native suite ran **640 tests in 466.553 seconds: 639 passed, one skipped,
+zero expected failures and no failures or errors**. All three frozen GUI smoke
+reports passed all four synthetic clock formats through fresh Open, Save,
+new-session Restore and another fresh Open, including source preservation.
+Installer lifecycle passed **7 checks**; packaged recording acceptance passed
+**53/53 in each of three editions**, with zero runner/callback errors; actual
+application updates and workspace recovery passed **13 checks**. Five manual
+platform checks remain explicitly unrun in the evidence.
 
-## 3 December 2026: direct-download timing correction
+Independent public verification downloaded all three binaries and matched their
+sizes and SHA-256 hashes against the native report, matching update manifests and
+GitHub asset metadata. For each edition, its latest and versioned feeds agree;
+all six manifest responses identify 2.5.2. The complete portable ZIP passed CRC and required-runtime
+inventory checks. The published manual matches the bundled manual byte-for-byte
+and the exact source manual after line-ending normalization. Published release
+notes also match the source generator. All eight public release assets were
+verified, and GitHub confirms v2.5.2 is public, final and latest.
+
+Permanent native/public evidence is in `docs/validation/release-v2.5.2.json`;
+download links, behavior and limitations are in `docs/RELEASE_2.5.2.md` and the
+README. Final verification updates documentation only; released binaries and the
+immutable release source are unchanged. Fresh release preparation had also
+passed seven release/evidence regressions and four manual/UI checks.
+
+Use the official 2.5.2 downloads or matching application update feed. Open the
+original recording fresh to apply corrected clock detection; restoring an old
+workspace retains the coordinates saved in that workspace.
+
+## 3 December 2026: development timing correction before publication
 
 The user reported that only the analysis restored after an update worked, while
 opening a recording fresh in 2.5.1 did not, and authorized fixing the tool on
 GitHub. Work is on `fix/timestamp-import-2026-12-03` and
 [PR #3](https://github.com/swarajsuman321-dev/Analizer/pull/3).
 
-The native **2.5.2 development build is verified** and available from
+The native **2.5.2 development build was verified** and made available from
 [the Windows artifact](https://github.com/swarajsuman321-dev/Analizer/actions/runs/47049980718/artifacts/15694653296).
-The public release and update feed remain 2.5.1; no main merge or new release
-publication has been performed. Public regression fixtures and evidence use
-synthetic data or the repository's previously approved recording fixtures.
+At that earlier checkpoint, the public release and update feed remained
+2.5.1; the main merge and publication recorded above had not yet occurred.
+Public regression fixtures and evidence use synthetic data or the repository's
+previously approved recording fixtures.
 
 ### Cause and correction
 
@@ -147,14 +166,14 @@ The extracted standalone EXE matches the exact tested binary in native evidence:
 `1a449e4ce34c3c90f9a3c485b1165344085b4cd690c7d45b3fa276ba4e0710e5`.
 The artifact expires on 2 January 2027 under GitHub's 30-day build retention.
 
-### Continuation
+### Continuation at the development checkpoint
 
-Review PR #3 and use the existing gated main-branch workflow if publishing the
-patch release. The final evidence checkpoint updates documentation and changes
+At that checkpoint, the next task was review of PR #3 and publication through
+the existing gated main-branch workflow. The final evidence checkpoint updates documentation and changes
 regression fixture calendar origins and spans to independently chosen synthetic data.
 All 16 CSV parser tests passed again after that fixture-only change. Application
 code is unchanged from the validated build. The checkpoint's CI-skip marker must
-not be copied into a release/squash commit. This delivery does not claim a public
+not be copied into a release/squash commit. That earlier delivery did not claim a public
 2.5.2 release or main merge.
 
 Do not silently rewrite restored sample coordinates: deliberate sample imports
@@ -163,7 +182,7 @@ For manual coordinate selection, the existing Tools → Data → Import with
 coordinate settings route remains available. Choose the recorded source column
 and its actual unit; timestamp text can use Auto.
 
-## Current status: 2.5.1 published; corporate export delivery validated
+## Previous release: 2.5.1 published; corporate export delivery validated
 
 The new cloud workspace is connected. The user explicitly requested publication
 of the CSV/panning fix before a source ZIP and corporate upload guide. The tested

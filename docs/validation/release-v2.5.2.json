@@ -1,0 +1,785 @@
+{
+  "schema": 1,
+  "version": "2.5.2",
+  "build_date": "2026-12-03",
+  "source_commit": "aab064ad337fdfe9fe4bd8fd34a3ee95f314cbc9",
+  "assembled_at_utc": "2026-12-03T09:12:22.223568+00:00",
+  "assembly_platform": "win32",
+  "native_gate_reports_passed": true,
+  "workflow_completion": "success; observed independently in the public Actions run after publication",
+  "ci": {
+    "GITHUB_REPOSITORY": "swarajsuman321-dev/Analizer",
+    "GITHUB_REF": "refs/heads/main",
+    "GITHUB_RUN_ID": "47067501117",
+    "GITHUB_RUN_ATTEMPT": "1",
+    "GITHUB_WORKFLOW": "Build Windows application",
+    "GITHUB_JOB": "windows-exe",
+    "RUNNER_OS": "Windows",
+    "RUNNER_ARCH": "X64",
+    "workflow_url": "https://github.com/swarajsuman321-dev/Analizer/actions/runs/47067501117"
+  },
+  "native_unit_tests": {
+    "status": "passed",
+    "tests_run": 640,
+    "skipped": 1,
+    "expected_failures": 0,
+    "duration_seconds": 466.553,
+    "terminal_summary": "Ran 640 tests in 466.553s\nOK (skipped=1)",
+    "source_log": "build.log",
+    "source_bytes": 147565,
+    "source_sha256": "3ea50f43254ca1402e905da67982c1e679622c02f6c4f5ae4fe2631855ea88c6"
+  },
+  "artifacts": {
+    "standalone-onefile": {
+      "filename": "ApplianceSignalStudio.exe",
+      "bytes": 155407923,
+      "sha256": "9242117ac44ea341d61e0cd2c8c833ea3400eeaeb5b79175b1df82bb4eceb96f"
+    },
+    "standalone-folder": {
+      "filename": "ApplianceSignalStudio_Portable.zip",
+      "bytes": 156252662,
+      "sha256": "3784a5e44827f24d23a6d9b7d45c822a5d892a8c74ca4884adaa2f8e1413b38e"
+    },
+    "installed-setup": {
+      "filename": "ApplianceSignalStudio-Setup-2.5.2.exe",
+      "bytes": 135347831,
+      "sha256": "4ef8075b803781888fc6ca9336f2c6591fe10f80045528984e5c4c0ad0368b8d"
+    }
+  },
+  "native_gate_reports": {
+    "onedir_smoke_report.json": {
+      "bytes": 2180,
+      "sha256": "cad5c5ae4c564a96f343e001f9da91b2ac2b934556bd906db6c09bbf81c776fc",
+      "report": {
+        "ok": true,
+        "version": "2.5.2",
+        "modern": {
+          "qt_gui_checked": true,
+          "channels": 2,
+          "csv_timing": {
+            "fresh_open": true,
+            "workspace_restore": true,
+            "fresh_open_after_restore": true,
+            "rows_per_recording": 6,
+            "channels_per_recording": 2,
+            "span_seconds": 0.50075,
+            "source_preserved": true,
+            "formats": [
+              "bom_datetime",
+              "bom_split_datetime",
+              "numeric_calendar_clock",
+              "bom_chinese_time"
+            ],
+            "format_spans_seconds": {
+              "bom_datetime": 0.50075,
+              "bom_split_datetime": 0.50075,
+              "numeric_calendar_clock": 0.50075,
+              "bom_chinese_time": 120.201123
+            }
+          },
+          "checks": [
+            "Qt startup",
+            "fresh BOM CSV timestamps and recovery timing",
+            "application and window icons",
+            "bundled version manual",
+            "separate About and User Manual windows",
+            "single header navigation and fixed hover readout",
+            "per-file channel controls",
+            "Windows product/version identity",
+            "TDMS reader and units",
+            "TDMS parameter review and saved template",
+            "whole recording removal",
+            "mouse XY hover",
+            "synthetic channel data",
+            "FFT coordinate separation",
+            "portable workspace",
+            "SVG presentation",
+            "PDF/PNG reports",
+            "interval Excel/CSV",
+            "presets",
+            "normalized tracks",
+            "extension hooks and Qt plot",
+            "full workbook",
+            "image-reference calibration",
+            "bundled appliance profiles",
+            "engineering KPI energy",
+            "engineering PDF and nine-sheet workbook"
+          ]
+        },
+        "frozen": true,
+        "python": "3.12.10",
+        "pandas": "2.2.3",
+        "numpy": "2.3.5",
+        "matplotlib": "3.10.8",
+        "openpyxl": "3.1.5",
+        "xlrd": "2.0.1",
+        "checks": [
+          "icons",
+          "ZIP/CSV import",
+          "original pressure numbers with Pa labels",
+          "actual remaining time",
+          "RPM feedback",
+          "first drum / first power-rise synchronization",
+          "128 heater ON time",
+          "difference colours",
+          "heater watts/ON-OFF cursor",
+          "plot rendering",
+          "Excel export/readback"
+        ]
+      }
+    },
+    "onefile_smoke_report.json": {
+      "bytes": 2180,
+      "sha256": "cad5c5ae4c564a96f343e001f9da91b2ac2b934556bd906db6c09bbf81c776fc",
+      "report": {
+        "ok": true,
+        "version": "2.5.2",
+        "modern": {
+          "qt_gui_checked": true,
+          "channels": 2,
+          "csv_timing": {
+            "fresh_open": true,
+            "workspace_restore": true,
+            "fresh_open_after_restore": true,
+            "rows_per_recording": 6,
+            "channels_per_recording": 2,
+            "span_seconds": 0.50075,
+            "source_preserved": true,
+            "formats": [
+              "bom_datetime",
+              "bom_split_datetime",
+              "numeric_calendar_clock",
+              "bom_chinese_time"
+            ],
+            "format_spans_seconds": {
+              "bom_datetime": 0.50075,
+              "bom_split_datetime": 0.50075,
+              "numeric_calendar_clock": 0.50075,
+              "bom_chinese_time": 120.201123
+            }
+          },
+          "checks": [
+            "Qt startup",
+            "fresh BOM CSV timestamps and recovery timing",
+            "application and window icons",
+            "bundled version manual",
+            "separate About and User Manual windows",
+            "single header navigation and fixed hover readout",
+            "per-file channel controls",
+            "Windows product/version identity",
+            "TDMS reader and units",
+            "TDMS parameter review and saved template",
+            "whole recording removal",
+            "mouse XY hover",
+            "synthetic channel data",
+            "FFT coordinate separation",
+            "portable workspace",
+            "SVG presentation",
+            "PDF/PNG reports",
+            "interval Excel/CSV",
+            "presets",
+            "normalized tracks",
+            "extension hooks and Qt plot",
+            "full workbook",
+            "image-reference calibration",
+            "bundled appliance profiles",
+            "engineering KPI energy",
+            "engineering PDF and nine-sheet workbook"
+          ]
+        },
+        "frozen": true,
+        "python": "3.12.10",
+        "pandas": "2.2.3",
+        "numpy": "2.3.5",
+        "matplotlib": "3.10.8",
+        "openpyxl": "3.1.5",
+        "xlrd": "2.0.1",
+        "checks": [
+          "icons",
+          "ZIP/CSV import",
+          "original pressure numbers with Pa labels",
+          "actual remaining time",
+          "RPM feedback",
+          "first drum / first power-rise synchronization",
+          "128 heater ON time",
+          "difference colours",
+          "heater watts/ON-OFF cursor",
+          "plot rendering",
+          "Excel export/readback"
+        ]
+      }
+    },
+    "onefile_restart_smoke_report.json": {
+      "bytes": 2180,
+      "sha256": "cad5c5ae4c564a96f343e001f9da91b2ac2b934556bd906db6c09bbf81c776fc",
+      "report": {
+        "ok": true,
+        "version": "2.5.2",
+        "modern": {
+          "qt_gui_checked": true,
+          "channels": 2,
+          "csv_timing": {
+            "fresh_open": true,
+            "workspace_restore": true,
+            "fresh_open_after_restore": true,
+            "rows_per_recording": 6,
+            "channels_per_recording": 2,
+            "span_seconds": 0.50075,
+            "source_preserved": true,
+            "formats": [
+              "bom_datetime",
+              "bom_split_datetime",
+              "numeric_calendar_clock",
+              "bom_chinese_time"
+            ],
+            "format_spans_seconds": {
+              "bom_datetime": 0.50075,
+              "bom_split_datetime": 0.50075,
+              "numeric_calendar_clock": 0.50075,
+              "bom_chinese_time": 120.201123
+            }
+          },
+          "checks": [
+            "Qt startup",
+            "fresh BOM CSV timestamps and recovery timing",
+            "application and window icons",
+            "bundled version manual",
+            "separate About and User Manual windows",
+            "single header navigation and fixed hover readout",
+            "per-file channel controls",
+            "Windows product/version identity",
+            "TDMS reader and units",
+            "TDMS parameter review and saved template",
+            "whole recording removal",
+            "mouse XY hover",
+            "synthetic channel data",
+            "FFT coordinate separation",
+            "portable workspace",
+            "SVG presentation",
+            "PDF/PNG reports",
+            "interval Excel/CSV",
+            "presets",
+            "normalized tracks",
+            "extension hooks and Qt plot",
+            "full workbook",
+            "image-reference calibration",
+            "bundled appliance profiles",
+            "engineering KPI energy",
+            "engineering PDF and nine-sheet workbook"
+          ]
+        },
+        "frozen": true,
+        "python": "3.12.10",
+        "pandas": "2.2.3",
+        "numpy": "2.3.5",
+        "matplotlib": "3.10.8",
+        "openpyxl": "3.1.5",
+        "xlrd": "2.0.1",
+        "checks": [
+          "icons",
+          "ZIP/CSV import",
+          "original pressure numbers with Pa labels",
+          "actual remaining time",
+          "RPM feedback",
+          "first drum / first power-rise synchronization",
+          "128 heater ON time",
+          "difference colours",
+          "heater watts/ON-OFF cursor",
+          "plot rendering",
+          "Excel export/readback"
+        ]
+      }
+    },
+    "installer_smoke_report.json": {
+      "bytes": 852,
+      "sha256": "685434014c4a7973570167f0a4041df8f73d2de430788c7210b73ec5e0f6af70",
+      "report": {
+        "ok": true,
+        "version": "2.5.2",
+        "platform": "native Windows x64 CI",
+        "checks": [
+          "fresh per-user install, runtime imports, user-only registration and Unicode path",
+          "running-app mutex prevents concurrent installation",
+          "same-version repair",
+          "uninstall removes app files and retains user settings, reports and unowned file",
+          "upgrade from real v2.3.1 runtime preserves settings and previous runtime",
+          "failed-runtime upgrade blocked before changes; current version remains runnable",
+          "uninstall after upgrade"
+        ],
+        "limitations": [
+          "Runner account is privileged; per-user mode is verified via registry scope, not a separate standard-user login.",
+          "Not a clean VM without Python or antivirus certification.",
+          "Installer is unsigned; no publisher signing identity was supplied."
+        ]
+      }
+    },
+    "packaged_workflows_smoke_report.json": {
+      "bytes": 1203,
+      "sha256": "238e5121a5a079cd7f7729b149e11f2ad512d52c2bf85a53c506269a4eef6374",
+      "report": {
+        "version": "2.5.2",
+        "ok": true,
+        "editions": {
+          "standalone-onefile": {
+            "checks": 53,
+            "passed": 53,
+            "unmet": 0,
+            "unrun": 0,
+            "runner_errors": 0,
+            "application_callback_errors": 0,
+            "expected_safety_rejections": 7,
+            "manual_unrun": 5
+          },
+          "standalone-folder": {
+            "checks": 53,
+            "passed": 53,
+            "unmet": 0,
+            "unrun": 0,
+            "runner_errors": 0,
+            "application_callback_errors": 0,
+            "expected_safety_rejections": 7,
+            "manual_unrun": 5
+          },
+          "installed": {
+            "checks": 53,
+            "passed": 53,
+            "unmet": 0,
+            "unrun": 0,
+            "runner_errors": 0,
+            "application_callback_errors": 0,
+            "expected_safety_rejections": 7,
+            "manual_unrun": 5
+          }
+        },
+        "manual_checks_unrun": [
+          "Physical wheel, box selection and keyboard navigation in every zoom mode",
+          "Windows 100%, 125%, 150% and 200% display scaling",
+          "Moving between monitors with different scaling and graphics drivers",
+          "Keyboard-only task completion and screen-reader announcements",
+          "Long-running acquisition-sized workloads and antivirus policy interaction"
+        ]
+      }
+    },
+    "application_updates_smoke_report.json": {
+      "bytes": 6110,
+      "sha256": "f574bf5d67fed9731d9910aa77f9603126733f137ebd1bf11c0e91e9e6b822c9",
+      "report": {
+        "ok": true,
+        "version": "2.5.2",
+        "previous_version": "2.4.2",
+        "platform": "native Windows actual GUI",
+        "checks": [
+          "real first-install Setup positive control: the native process-family detector rejects its visible welcome wizard; no page advanced or runtime installed",
+          "portable: actual frozen updater waits for workbench child and owning onefile bootloader",
+          "portable-zip: actual frozen updater waits for workbench only, excluding unrelated Python launcher",
+          "portable success: actual previous GUI, production transaction, new GUI/version/workspace acknowledgement",
+          "portable restore-failure: actual previous GUI, production transaction, failure detected; retained prior GUI and valid independent recovery",
+          "portable-zip success: actual previous GUI, production transaction, new GUI/version/workspace acknowledgement",
+          "portable-zip restore-failure: actual previous GUI, production transaction, failure detected; retained prior GUI and valid independent recovery",
+          "installer success: actual previous GUI, production transaction, new GUI/version/workspace acknowledgement",
+          "installer restore-failure: actual previous GUI, production transaction, failure detected; retained prior GUI and valid independent recovery",
+          "portable-zip locked-runtime: actual previous GUI, production transaction, failure detected; retained prior GUI and valid independent recovery",
+          "portable-zip staging-tamper: actual previous GUI, production transaction, failure detected; retained prior GUI and valid independent recovery",
+          "installer health-failure: actual previous GUI, production transaction, failure detected; retained prior GUI and valid independent recovery",
+          "all cross-edition update conversions rejected; original sources/settings/templates/folder history/reports and sibling runtime unchanged"
+        ],
+        "update_window_observation": {
+          "method": "Toolhelp process ancestry, exact executable images, physical on-monitor frames and DWM-uncloaked top-level windows",
+          "poll_ms": 25,
+          "positive_control": {
+            "poll_ms": 25.0,
+            "samples": 12,
+            "family_image_names": [
+              "ApplianceSignalStudio-Setup-2.5.2.exe",
+              "ApplianceSignalStudio-Setup-2.5.2.tmp"
+            ],
+            "exact_image_identity_checked": true,
+            "physical_screen_intersection_and_uncloaked_checked": true,
+            "unexpected_visible_windows": [
+              {
+                "image_name": "ApplianceSignalStudio-Setup-2.5.2.tmp",
+                "class": "TWizardForm",
+                "geometry": {
+                  "bounds": [
+                    213,
+                    124,
+                    811,
+                    588
+                  ],
+                  "screen_intersections": [
+                    [
+                      213,
+                      124,
+                      811,
+                      588
+                    ]
+                  ],
+                  "cloaked": false
+                }
+              }
+            ],
+            "errors": [],
+            "setup_image_name": "ApplianceSignalStudio-Setup-2.5.2.exe",
+            "setup_process_observed": true,
+            "mode": "actual first-install Setup; no silent flags or page advances",
+            "manual_first_install_wizard_visible": true,
+            "hidden_policy_rejected_positive_control": true
+          },
+          "installed_cases": [
+            {
+              "poll_ms": 25.0,
+              "samples": 1353,
+              "family_image_names": [
+                "powershell.exe",
+                "conhost.exe",
+                "ApplianceSignalStudio-Setup-2.5.2.exe",
+                "ApplianceSignalStudio-Setup-2.5.2.tmp",
+                "ApplianceSignalStudio.exe"
+              ],
+              "exact_image_identity_checked": true,
+              "physical_screen_intersection_and_uncloaked_checked": true,
+              "unexpected_visible_windows": [],
+              "errors": [],
+              "case": "success",
+              "setup_image_name": "ApplianceSignalStudio-Setup-2.5.2.exe",
+              "setup_process_observed": true
+            },
+            {
+              "poll_ms": 25.0,
+              "samples": 1209,
+              "family_image_names": [
+                "conhost.exe",
+                "powershell.exe",
+                "ApplianceSignalStudio-Setup-2.5.2.exe",
+                "ApplianceSignalStudio-Setup-2.5.2.tmp",
+                "ApplianceSignalStudio.exe",
+                "taskkill.exe"
+              ],
+              "exact_image_identity_checked": true,
+              "physical_screen_intersection_and_uncloaked_checked": true,
+              "unexpected_visible_windows": [],
+              "errors": [],
+              "case": "restore-failure",
+              "setup_image_name": "ApplianceSignalStudio-Setup-2.5.2.exe",
+              "setup_process_observed": true
+            },
+            {
+              "poll_ms": 25.0,
+              "samples": 57,
+              "family_image_names": [
+                "conhost.exe",
+                "powershell.exe",
+                "ci-update-health-failure.exe",
+                "ci-update-health-failure.tmp",
+                "ApplianceSignalStudio.exe"
+              ],
+              "exact_image_identity_checked": true,
+              "physical_screen_intersection_and_uncloaked_checked": true,
+              "unexpected_visible_windows": [],
+              "errors": [],
+              "case": "health-failure",
+              "setup_image_name": "ci-update-health-failure.exe",
+              "setup_process_observed": true
+            }
+          ]
+        },
+        "limitations": [
+          "Harness invokes the current production updater against actual pinned v2.4.2 GUIs; it does not click the previous binary's update UI.",
+          "The pinned v2.4.2 updater already uses quiet Setup. This harness invokes the current launcher directly rather than clicking that prior binary's update UI.",
+          "Visible windows are sampled every 25 ms; this does not certify the absence of every shorter transient flash or OS security prompt.",
+          "The previous runtime supports acknowledgements, but fallback uses ordinary --restore; its exact-version GUI survival and independent recovery snapshot load are checked separately.",
+          "Installed late-failure fallback restarts previous runtime; full registration/shortcut rollback requires rerunning previous official Setup.",
+          "Manual wheel/keyboard/DPI/multi-monitor and external corporate networks remain separate checks."
+        ]
+      }
+    }
+  },
+  "manual_checks_unrun": [
+    "Physical wheel, box selection and keyboard navigation in every zoom mode",
+    "Windows 100%, 125%, 150% and 200% display scaling",
+    "Moving between monitors with different scaling and graphics drivers",
+    "Keyboard-only task completion and screen-reader announcements",
+    "Long-running acquisition-sized workloads and antivirus policy interaction"
+  ],
+  "limitations": [
+    "Physical wheel, box selection and keyboard navigation in every zoom mode",
+    "Windows 100%, 125%, 150% and 200% display scaling",
+    "Moving between monitors with different scaling and graphics drivers",
+    "Keyboard-only task completion and screen-reader announcements",
+    "Long-running acquisition-sized workloads and antivirus policy interaction",
+    "Runner account is privileged; per-user mode is verified via registry scope, not a separate standard-user login.",
+    "Not a clean VM without Python or antivirus certification.",
+    "Installer is unsigned; no publisher signing identity was supplied.",
+    "Harness invokes the current production updater against actual pinned v2.4.2 GUIs; it does not click the previous binary's update UI.",
+    "The pinned v2.4.2 updater already uses quiet Setup. This harness invokes the current launcher directly rather than clicking that prior binary's update UI.",
+    "Visible windows are sampled every 25 ms; this does not certify the absence of every shorter transient flash or OS security prompt.",
+    "The previous runtime supports acknowledgements, but fallback uses ordinary --restore; its exact-version GUI survival and independent recovery snapshot load are checked separately.",
+    "Installed late-failure fallback restarts previous runtime; full registration/shortcut rollback requires rerunning previous official Setup.",
+    "Manual wheel/keyboard/DPI/multi-monitor and external corporate networks remain separate checks."
+  ],
+  "public_artifact_verification": {
+    "checks": [
+      {
+        "edition": "standalone-onefile",
+        "asset": "ApplianceSignalStudio.exe",
+        "latest_feed": "https://github.com/swarajsuman321-dev/Analizer/releases/latest/download/update.json",
+        "versioned_feed": "https://github.com/swarajsuman321-dev/Analizer/releases/download/v2.5.2/update.json",
+        "manifest": {
+          "version": "2.5.2",
+          "url": "https://github.com/swarajsuman321-dev/Analizer/releases/download/v2.5.2/ApplianceSignalStudio.exe",
+          "size": 155407923,
+          "sha256": "9242117ac44ea341d61e0cd2c8c833ea3400eeaeb5b79175b1df82bb4eceb96f",
+          "notes": "Fresh imports recognize the Chinese time heading 时间, including its encoding marker, and use the recorded timestamps instead of sample numbers. Encoding markers and whitespace are handled consistently across separate date/time columns and known simulator time headings. A numeric calendar date paired with a clock is interpreted as a timestamp rather than elapsed seconds. When automatic table import cannot identify a clock, choose its source time column and units or explicitly keep sample numbers before the recording is added. Timestamp precision, duplicate times, unequal intervals, gaps, source rows and original text are preserved; no sampling rate is guessed. Restored workspaces retain their saved coordinates. Packaged smoke checks exercise fresh timestamp import, workspace restoration and another fresh import with empty settings."
+        },
+        "versioned_manifest_download": {
+          "url": "https://github.com/swarajsuman321-dev/Analizer/releases/download/v2.5.2/update.json",
+          "bytes": 1107,
+          "sha256": "edff5b5d1774188511441c94e7337e391c5d2d2ff3ba5693317314adc54080e3",
+          "downloaded_at_utc": "2026-12-03T09:14:39.120770+00:00",
+          "verified_at_utc": "2026-12-03T09:14:39.120784+00:00",
+          "http_status": 200,
+          "reused_verified_public_download": false
+        },
+        "download": {
+          "url": "https://github.com/swarajsuman321-dev/Analizer/releases/download/v2.5.2/ApplianceSignalStudio.exe",
+          "bytes": 155407923,
+          "sha256": "9242117ac44ea341d61e0cd2c8c833ea3400eeaeb5b79175b1df82bb4eceb96f",
+          "downloaded_at_utc": "2026-12-03T09:15:50.700933+00:00",
+          "verified_at_utc": "2026-12-03T09:15:50.700953+00:00",
+          "http_status": 200,
+          "reused_verified_public_download": false,
+          "matches_native_validation": true,
+          "matches_manifest": true
+        },
+        "latest_manifest_download": {
+          "url": "https://github.com/swarajsuman321-dev/Analizer/releases/latest/download/update.json",
+          "bytes": 1107,
+          "sha256": "edff5b5d1774188511441c94e7337e391c5d2d2ff3ba5693317314adc54080e3",
+          "downloaded_at_utc": "2026-12-03T09:17:37.751637+00:00",
+          "verified_at_utc": "2026-12-03T09:17:37.751660+00:00",
+          "http_status": 200,
+          "reused_verified_public_download": false
+        },
+        "feeds_agree": true,
+        "github_asset_metadata_matches_download": true
+      },
+      {
+        "edition": "standalone-folder",
+        "asset": "ApplianceSignalStudio_Portable.zip",
+        "latest_feed": "https://github.com/swarajsuman321-dev/Analizer/releases/latest/download/zip-update.json",
+        "versioned_feed": "https://github.com/swarajsuman321-dev/Analizer/releases/download/v2.5.2/zip-update.json",
+        "manifest": {
+          "version": "2.5.2",
+          "url": "https://github.com/swarajsuman321-dev/Analizer/releases/download/v2.5.2/ApplianceSignalStudio_Portable.zip",
+          "size": 156252662,
+          "sha256": "3784a5e44827f24d23a6d9b7d45c822a5d892a8c74ca4884adaa2f8e1413b38e",
+          "notes": "Fresh imports recognize the Chinese time heading 时间, including its encoding marker, and use the recorded timestamps instead of sample numbers. Encoding markers and whitespace are handled consistently across separate date/time columns and known simulator time headings. A numeric calendar date paired with a clock is interpreted as a timestamp rather than elapsed seconds. When automatic table import cannot identify a clock, choose its source time column and units or explicitly keep sample numbers before the recording is added. Timestamp precision, duplicate times, unequal intervals, gaps, source rows and original text are preserved; no sampling rate is guessed. Restored workspaces retain their saved coordinates. Packaged smoke checks exercise fresh timestamp import, workspace restoration and another fresh import with empty settings.",
+          "kind": "portable-zip"
+        },
+        "versioned_manifest_download": {
+          "url": "https://github.com/swarajsuman321-dev/Analizer/releases/download/v2.5.2/zip-update.json",
+          "bytes": 1143,
+          "sha256": "6cd3e842e5e85d79e7eda0833384fe1076413f4eff918a3c62223fde4bfe490f",
+          "downloaded_at_utc": "2026-12-03T09:14:53.806103+00:00",
+          "verified_at_utc": "2026-12-03T09:14:53.806122+00:00",
+          "http_status": 200,
+          "reused_verified_public_download": false
+        },
+        "download": {
+          "url": "https://github.com/swarajsuman321-dev/Analizer/releases/download/v2.5.2/ApplianceSignalStudio_Portable.zip",
+          "bytes": 156252662,
+          "sha256": "3784a5e44827f24d23a6d9b7d45c822a5d892a8c74ca4884adaa2f8e1413b38e",
+          "downloaded_at_utc": "2026-12-03T09:16:22.052485+00:00",
+          "verified_at_utc": "2026-12-03T09:16:22.052505+00:00",
+          "http_status": 200,
+          "reused_verified_public_download": false,
+          "matches_native_validation": true,
+          "matches_manifest": true
+        },
+        "latest_manifest_download": {
+          "url": "https://github.com/swarajsuman321-dev/Analizer/releases/latest/download/zip-update.json",
+          "bytes": 1143,
+          "sha256": "6cd3e842e5e85d79e7eda0833384fe1076413f4eff918a3c62223fde4bfe490f",
+          "downloaded_at_utc": "2026-12-03T09:18:00.396949+00:00",
+          "verified_at_utc": "2026-12-03T09:18:00.396962+00:00",
+          "http_status": 200,
+          "reused_verified_public_download": false
+        },
+        "feeds_agree": true,
+        "github_asset_metadata_matches_download": true
+      },
+      {
+        "edition": "installed-setup",
+        "asset": "ApplianceSignalStudio-Setup-2.5.2.exe",
+        "latest_feed": "https://github.com/swarajsuman321-dev/Analizer/releases/latest/download/installer-update.json",
+        "versioned_feed": "https://github.com/swarajsuman321-dev/Analizer/releases/download/v2.5.2/installer-update.json",
+        "manifest": {
+          "version": "2.5.2",
+          "url": "https://github.com/swarajsuman321-dev/Analizer/releases/download/v2.5.2/ApplianceSignalStudio-Setup-2.5.2.exe",
+          "size": 135347831,
+          "sha256": "4ef8075b803781888fc6ca9336f2c6591fe10f80045528984e5c4c0ad0368b8d",
+          "notes": "Fresh imports recognize the Chinese time heading 时间, including its encoding marker, and use the recorded timestamps instead of sample numbers. Encoding markers and whitespace are handled consistently across separate date/time columns and known simulator time headings. A numeric calendar date paired with a clock is interpreted as a timestamp rather than elapsed seconds. When automatic table import cannot identify a clock, choose its source time column and units or explicitly keep sample numbers before the recording is added. Timestamp precision, duplicate times, unequal intervals, gaps, source rows and original text are preserved; no sampling rate is guessed. Restored workspaces retain their saved coordinates. Packaged smoke checks exercise fresh timestamp import, workspace restoration and another fresh import with empty settings.",
+          "kind": "installer"
+        },
+        "versioned_manifest_download": {
+          "url": "https://github.com/swarajsuman321-dev/Analizer/releases/download/v2.5.2/installer-update.json",
+          "bytes": 1143,
+          "sha256": "98b82ea84ab863f483d01864d9606abc5152c464e1b6c61c2cff55b13d54171a",
+          "downloaded_at_utc": "2026-12-03T09:15:16.633883+00:00",
+          "verified_at_utc": "2026-12-03T09:15:16.633896+00:00",
+          "http_status": 200,
+          "reused_verified_public_download": false
+        },
+        "download": {
+          "url": "https://github.com/swarajsuman321-dev/Analizer/releases/download/v2.5.2/ApplianceSignalStudio-Setup-2.5.2.exe",
+          "bytes": 135347831,
+          "sha256": "4ef8075b803781888fc6ca9336f2c6591fe10f80045528984e5c4c0ad0368b8d",
+          "downloaded_at_utc": "2026-12-03T09:16:54.793477+00:00",
+          "verified_at_utc": "2026-12-03T09:16:54.793493+00:00",
+          "http_status": 200,
+          "reused_verified_public_download": false,
+          "matches_native_validation": true,
+          "matches_manifest": true
+        },
+        "latest_manifest_download": {
+          "url": "https://github.com/swarajsuman321-dev/Analizer/releases/latest/download/installer-update.json",
+          "bytes": 1143,
+          "sha256": "98b82ea84ab863f483d01864d9606abc5152c464e1b6c61c2cff55b13d54171a",
+          "downloaded_at_utc": "2026-12-03T09:18:23.046335+00:00",
+          "verified_at_utc": "2026-12-03T09:18:23.046353+00:00",
+          "http_status": 200,
+          "reused_verified_public_download": false
+        },
+        "feeds_agree": true,
+        "github_asset_metadata_matches_download": true
+      }
+    ],
+    "zip_inventory": {
+      "files": 2596,
+      "uncompressed_bytes": 389012538,
+      "crc_valid": true,
+      "current_runtime_assets_present": true,
+      "required_members": [
+        "ApplianceSignalStudio/ApplianceSignalStudio.exe",
+        "ApplianceSignalStudio/_internal/base_library.zip",
+        "ApplianceSignalStudio/_internal/app_icon.ico",
+        "ApplianceSignalStudio/_internal/app_logo.png",
+        "ApplianceSignalStudio/_internal/manuals/v2.5.2.md",
+        "ApplianceSignalStudio/_internal/profiles/washing_machine.json"
+      ],
+      "no_files_extracted": true,
+      "bundled_manual_matches_public_bytes": true
+    }
+  },
+  "public_manual_verification": {
+    "url": "https://github.com/swarajsuman321-dev/Analizer/releases/download/v2.5.2/v2.5.2.md",
+    "bytes": 106749,
+    "sha256": "dabae75bf911983a08c935f6be022bb65cca86162bb0dde24fbe1bded4372fdc",
+    "downloaded_at_utc": "2026-12-03T09:17:10.316230+00:00",
+    "verified_at_utc": "2026-12-03T09:17:10.316251+00:00",
+    "http_status": 200,
+    "reused_verified_public_download": false,
+    "matches_bundled_zip_manual_bytes": true,
+    "matches_source_content_after_line_ending_normalization": true,
+    "source_commit": "aab064ad337fdfe9fe4bd8fd34a3ee95f314cbc9"
+  },
+  "public_native_evidence": {
+    "url": "https://github.com/swarajsuman321-dev/Analizer/releases/download/v2.5.2/validation-v2.5.2.json",
+    "bytes": 22040,
+    "sha256": "11484ae0234530547a5a070c82480fb99199cf638e3ba95dca22baf6691ae916",
+    "downloaded_at_utc": "2026-12-03T09:14:20.620064+00:00",
+    "verified_at_utc": "2026-12-03T09:14:20.620079+00:00",
+    "http_status": 200,
+    "reused_verified_public_download": false
+  },
+  "independently_finalized_at_utc": "2026-12-03T09:18:48.349632+00:00",
+  "windows_binaries_manually_executed_in_cloud": false,
+  "public_metadata_review": {
+    "status": "verified",
+    "observed_at_utc": "2026-12-03 09:15:31 UTC",
+    "latest_release_id": 467490465,
+    "latest_release_version": "v2.5.2",
+    "release_tag_matches_tested_source": true,
+    "workflow_completed_successfully_for_source": true,
+    "all_eight_asset_sizes_and_hashes_match_downloads": true,
+    "published_release_notes_match_source": true
+  },
+  "public_release_tag_source_verified": "aab064ad337fdfe9fe4bd8fd34a3ee95f314cbc9",
+  "public_workflow_observation": {
+    "id": 47067501117,
+    "url": "https://github.com/swarajsuman321-dev/Analizer/actions/runs/47067501117",
+    "source_commit": "aab064ad337fdfe9fe4bd8fd34a3ee95f314cbc9",
+    "event": "push",
+    "status": "completed",
+    "conclusion": "success",
+    "run_attempt": 1,
+    "started_at": "2026-12-03T08:32:57Z",
+    "updated_at": "2026-12-03T09:13:40Z"
+  },
+  "public_release_observation": {
+    "id": 467490465,
+    "tag": "v2.5.2",
+    "url": "https://github.com/swarajsuman321-dev/Analizer/releases/tag/v2.5.2",
+    "published_at": "2026-12-03T09:13:00Z",
+    "draft": false,
+    "prerelease": false,
+    "assets": [
+      {
+        "id": 826423069,
+        "name": "ApplianceSignalStudio-Setup-2.5.2.exe",
+        "bytes": 135347831,
+        "digest": "sha256:4ef8075b803781888fc6ca9336f2c6591fe10f80045528984e5c4c0ad0368b8d",
+        "url": "https://github.com/swarajsuman321-dev/Analizer/releases/download/v2.5.2/ApplianceSignalStudio-Setup-2.5.2.exe"
+      },
+      {
+        "id": 826423035,
+        "name": "ApplianceSignalStudio.exe",
+        "bytes": 155407923,
+        "digest": "sha256:9242117ac44ea341d61e0cd2c8c833ea3400eeaeb5b79175b1df82bb4eceb96f",
+        "url": "https://github.com/swarajsuman321-dev/Analizer/releases/download/v2.5.2/ApplianceSignalStudio.exe"
+      },
+      {
+        "id": 826423042,
+        "name": "ApplianceSignalStudio_Portable.zip",
+        "bytes": 156252662,
+        "digest": "sha256:3784a5e44827f24d23a6d9b7d45c822a5d892a8c74ca4884adaa2f8e1413b38e",
+        "url": "https://github.com/swarajsuman321-dev/Analizer/releases/download/v2.5.2/ApplianceSignalStudio_Portable.zip"
+      },
+      {
+        "id": 826423033,
+        "name": "installer-update.json",
+        "bytes": 1143,
+        "digest": "sha256:98b82ea84ab863f483d01864d9606abc5152c464e1b6c61c2cff55b13d54171a",
+        "url": "https://github.com/swarajsuman321-dev/Analizer/releases/download/v2.5.2/installer-update.json"
+      },
+      {
+        "id": 826423034,
+        "name": "update.json",
+        "bytes": 1107,
+        "digest": "sha256:edff5b5d1774188511441c94e7337e391c5d2d2ff3ba5693317314adc54080e3",
+        "url": "https://github.com/swarajsuman321-dev/Analizer/releases/download/v2.5.2/update.json"
+      },
+      {
+        "id": 826423074,
+        "name": "v2.5.2.md",
+        "bytes": 106749,
+        "digest": "sha256:dabae75bf911983a08c935f6be022bb65cca86162bb0dde24fbe1bded4372fdc",
+        "url": "https://github.com/swarajsuman321-dev/Analizer/releases/download/v2.5.2/v2.5.2.md"
+      },
+      {
+        "id": 826423084,
+        "name": "validation-v2.5.2.json",
+        "bytes": 22040,
+        "digest": "sha256:11484ae0234530547a5a070c82480fb99199cf638e3ba95dca22baf6691ae916",
+        "url": "https://github.com/swarajsuman321-dev/Analizer/releases/download/v2.5.2/validation-v2.5.2.json"
+      },
+      {
+        "id": 826423041,
+        "name": "zip-update.json",
+        "bytes": 1143,
+        "digest": "sha256:6cd3e842e5e85d79e7eda0833384fe1076413f4eff918a3c62223fde4bfe490f",
+        "url": "https://github.com/swarajsuman321-dev/Analizer/releases/download/v2.5.2/zip-update.json"
+      }
+    ]
+  }
+}
