@@ -64,9 +64,10 @@ def actual_remaining_values(frame):
     return time.max() - time
 
 
-def is_simulation_frame(frame):
+def is_simulation_frame(frame, *, time_column='time'):
+    """Recognize known signals while retaining the caller's original clock key."""
     signatures = {'drum_speed', 'water_volume', 'process_state', 'pre_wash_valve_open', 'vt_line'}
-    return 'time' in frame and len(signatures.intersection(frame.columns)) >= 3
+    return time_column in frame and len(signatures.intersection(frame.columns)) >= 3
 
 
 def specs_for_curves(curves):

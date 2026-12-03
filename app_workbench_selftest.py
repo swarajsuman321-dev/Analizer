@@ -6,6 +6,7 @@ def check_fresh_csv_timing():
     import sys
     import tempfile
     import time
+    from datetime import datetime, timedelta
     from pathlib import Path
     from unittest.mock import patch
     import numpy as np
@@ -19,6 +20,19 @@ def check_fresh_csv_timing():
     seconds = np.array([0., .1, .2, .3005, .4005, .50075])
     readings = {'Power [W]': [10, 20, 30, 40, 50, 60],
                 'Speed [RPM]': [0, 50, 100, 50, 0, 25]}
+    clocks = ['="' + stamp[2:-1].split(' ', 1)[1] + '"' for stamp in stamps]
+    formats = {
+        'bom_datetime': {'datetime': stamps},
+        'bom_split_datetime': {' Date ': ['="2026-11-10"'] * 6, ' Time ': clocks},
+        'numeric_calendar_clock': {'Date': [20261110] * 6, 'Time': clocks},
+    }
+    # Preserve real clock irregularity: a duplicate and a long gap are not a 10 Hz grid.
+    irregular_us = [0, 99000, 99000, 201000, 120201000, 120201123]
+    origin = datetime(2026, 11, 10, 12, 0, 0, 123456)
+    formats['bom_chinese_time'] = {'时间': [(origin + timedelta(microseconds=value)).strftime('%Y-%m-%d %H:%M:%S.%f')
+                                         for value in irregular_us]}
+    timings = {name: seconds for name in formats}
+    timings['bom_chinese_time'] = np.array(irregular_us) / 1000000
     errors = []
 
     def require(condition, message):
@@ -44,13 +58,12 @@ def check_fresh_csv_timing():
         if errors:
             raise RuntimeError('CSV timing check application errors: ' + '; '.join(errors))
 
-    with tempfile.TemporaryDirectory(prefix='analyzer_csv_timing_') as directory:
-        root = Path(directory)
+    def check_format(root, clock_columns, expected_seconds):
         path = root / 'synthetic-clock.csv'
         with path.open('w', encoding='utf-8-sig', newline='') as stream:
             writer = csv.writer(stream)
-            writer.writerow(['datetime', *readings])
-            writer.writerows(zip(stamps, *readings.values()))
+            writer.writerow([*clock_columns, *readings])
+            writer.writerows(zip(*clock_columns.values(), *readings.values()))
         original = path.read_bytes()
         workspace = root / 'timing-workspace.json'
 
@@ -60,14 +73,16 @@ def check_fresh_csv_timing():
             for dataset in window.store.datasets.values():
                 frame = dataset.frame
                 require(len(frame) == len(stamps), 'Source rows were lost')
-                require(frame.iloc[:, 0].tolist() == stamps, 'Original timestamp text changed')
+                for index, (name, values) in enumerate(clock_columns.items()):
+                    require(str(frame.columns[index]).lstrip('\ufeff') == name, 'Original clock heading changed')
+                    require(frame.iloc[:, index].tolist() == values, 'Original clock text or date values changed')
                 for name, values in readings.items():
                     np.testing.assert_array_equal(frame[name], values)
             for channel in window.store.channels.values():
                 require((channel.coordinate_kind, channel.coordinate_unit) == ('time', 'min'), 'CSV used sample coordinates')
                 require(channel.attributes['time_origin'] == '2026-11-10T12:00:00.123456', 'Timestamp origin lost precision')
-                np.testing.assert_allclose(channel.x, seconds / 60, rtol=0, atol=1e-12)
-                np.testing.assert_allclose(np.diff(channel.x) * 60, np.diff(seconds), rtol=0, atol=1e-10)
+                np.testing.assert_allclose(channel.x, expected_seconds / 60, rtol=0, atol=1e-12)
+                np.testing.assert_allclose(np.diff(channel.x) * 60, np.diff(expected_seconds), rtol=0, atol=1e-10)
                 np.testing.assert_array_equal(channel.y, readings[channel.name])
             panes = [pane for pane in window.dashboard.visible_panes() if pane.ids]
             require(panes, 'Freshly opened CSV was not plotted')
@@ -112,9 +127,18 @@ def check_fresh_csv_timing():
                         app.processEvents()
             if errors:
                 raise RuntimeError('CSV timing check application errors: ' + '; '.join(errors))
+    with tempfile.TemporaryDirectory(prefix='analyzer_csv_timing_') as directory:
+        for name, clock_columns in formats.items():
+            root = Path(directory) / name
+            root.mkdir()
+            try:
+                check_format(root, clock_columns, timings[name])
+            except Exception as exc:
+                raise RuntimeError(f'{name} fresh CSV timing check failed: {exc}') from exc
     return {'fresh_open': True, 'workspace_restore': True, 'fresh_open_after_restore': True,
             'rows_per_recording': len(stamps), 'channels_per_recording': len(readings),
-            'span_seconds': float(seconds[-1]), 'source_preserved': True}
+            'span_seconds': float(seconds[-1]), 'source_preserved': True, 'formats': list(formats),
+            'format_spans_seconds': {name: float(values[-1]) for name, values in timings.items()}}
 
 
 def self_test():

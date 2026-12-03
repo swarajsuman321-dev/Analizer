@@ -2,16 +2,216 @@
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 import numpy as np
 import pandas as pd
 
 from app_channel_store import ChannelStore
 from app_data import extract_datetime_series, smart_read_file, timestamp_text
-from app_ingestion import ingest
+from app_ingestion import ingest, ingest_table, read_tables
 
 
 class CsvTimeLiteralTests(unittest.TestCase):
+    def test_bom_chinese_time_heading_preserves_irregular_clock_duplicates_and_gaps(self):
+        stamps = ['2026-12-02 13:09:26.035', '2026-12-02 13:09:26.134',
+                  '2026-12-02 13:09:26.134', '2026-12-02 13:09:26.236',
+                  '2026-12-02 13:11:26.236', '2026-12-02 13:11:26.236123']
+        seconds = [0, .099, .099, .201, 120.201, 120.201123]
+        with tempfile.TemporaryDirectory() as root:
+            path = Path(root) / 'device-state.csv'
+            pd.DataFrame({'时间': stamps, 'Signal': [1, 2, 3, 4, 5, 6]}).to_csv(path, index=False, encoding='utf-8-sig')
+            original = path.read_bytes()
+            source = read_tables(path)[0][1]
+            store = ChannelStore()
+            ids = ingest(store, path)
+            self.assertEqual(len(ids), 1)
+            channel = store.channels[ids[0]]
+            self.assertEqual((channel.coordinate_kind, channel.coordinate_unit), ('time', 'min'))
+            self.assertEqual(channel.attributes['coordinate_column'], source.columns[0])
+            self.assertEqual(channel.attributes['time_origin'], '2026-12-02T13:09:26.035000')
+            np.testing.assert_allclose(channel.x * 60, seconds, rtol=0, atol=1e-10)
+            np.testing.assert_array_equal(channel.y, [1, 2, 3, 4, 5, 6])
+            pd.testing.assert_frame_equal(next(iter(store.datasets.values())).frame, source)
+            self.assertEqual(source.iloc[:, 0].tolist(), stamps)
+            parsed = extract_datetime_series(source, fallback=False)
+            np.testing.assert_allclose((parsed - parsed.iloc[0]).dt.total_seconds(), seconds, rtol=0, atol=1e-10)
+            self.assertEqual(path.read_bytes(), original)
+
+    def test_bom_split_date_clock_preserves_subseconds_duplicates_and_source(self):
+        with tempfile.TemporaryDirectory() as root:
+            path = Path(root) / 'split-clock.csv'
+            frame = pd.DataFrame({
+                ' Date ': ['="2026-11-10"', '="2026-11-10"', '="2026-11-11"', '="2026-11-11"'],
+                ' Time ': ['="23:59:59.900"', '="23:59:59.900"', '="00:00:00.0005"', '="00:00:00.1005"'],
+                'Signal': [1, 2, 3, 4],
+            })
+            frame.to_csv(path, index=False, encoding='utf-8-sig')
+            original = path.read_bytes()
+            source = read_tables(path)[0][1]
+            store = ChannelStore()
+            ids = ingest(store, path)
+            self.assertEqual(len(ids), 1)
+            channel = store.channels[ids[0]]
+            self.assertEqual((channel.coordinate_kind, channel.coordinate_unit), ('time', 'min'))
+            self.assertEqual(channel.attributes['coordinate_selection'], 'automatic')
+            self.assertEqual(channel.attributes['coordinate_column'], source.columns[0])
+            self.assertEqual(channel.attributes['time_origin'], '2026-11-10T23:59:59.900000')
+            np.testing.assert_allclose(channel.x * 60, [0, 0, .1005, .2005], rtol=0, atol=1e-10)
+            np.testing.assert_array_equal(channel.y, [1, 2, 3, 4])
+            pd.testing.assert_frame_equal(next(iter(store.datasets.values())).frame, source)
+            parsed = extract_datetime_series(source, fallback=False)
+            np.testing.assert_allclose((parsed - parsed.iloc[0]).dt.total_seconds(), [0, 0, .1005, .2005], rtol=0, atol=1e-10)
+            pd.testing.assert_frame_equal(source, read_tables(path)[0][1])
+            self.assertEqual(path.read_bytes(), original)
+
+    def test_numeric_calendar_date_uses_its_paired_clock_text(self):
+        with tempfile.TemporaryDirectory() as root:
+            path = Path(root) / 'calendar-clock.csv'
+            for encoding in ('utf-8', 'utf-8-sig'):
+                with self.subTest(encoding=encoding):
+                    frame = pd.DataFrame({'Date': [20261110, 20261110, 20261111],
+                                          'Time': ['23:59:59.900', '23:59:59.999', '00:00:00.001'],
+                                          'Signal': [10, 20, 30]})
+                    frame.to_csv(path, index=False, encoding=encoding)
+                    original = path.read_bytes()
+                    source = read_tables(path)[0][1]
+                    store = ChannelStore()
+                    channel = store.channels[ingest(store, path)[0]]
+                    self.assertEqual(channel.attributes['time_origin'], '2026-11-10T23:59:59.900000')
+                    np.testing.assert_allclose(channel.x * 60, [0, .099, .101], rtol=0, atol=1e-10)
+                    np.testing.assert_array_equal(channel.y, [10, 20, 30])
+                    pd.testing.assert_frame_equal(next(iter(store.datasets.values())).frame, source)
+                    self.assertEqual(path.read_bytes(), original)
+
+    def test_compact_calendar_date_with_invalid_row_never_becomes_elapsed_seconds(self):
+        with tempfile.TemporaryDirectory() as root:
+            path = Path(root) / 'partial-calendar.csv'
+            for invalid in ('invalid date', None, 202611, 2026111):
+                with self.subTest(invalid=invalid):
+                    pd.DataFrame({'Date': [20261110, 20261110, invalid, 20261110, 20261110],
+                                  'Time': ['12:00:00.000', '12:00:00.100', '12:00:00.200', '12:00:00.300', '12:00:00.400'],
+                                  'Signal': [1, 2, 3, 4, 5]}).to_csv(path, index=False, encoding='utf-8-sig')
+                    original = path.read_bytes()
+                    source = read_tables(path)[0][1]
+                    store = ChannelStore()
+                    ids = ingest(store, path)
+                    self.assertEqual(len(ids), 1)
+                    channel = store.channels[ids[0]]
+                    self.assertEqual(channel.attributes['time_origin'], '2026-11-10T12:00:00')
+                    np.testing.assert_allclose(channel.x * 60, [0, .1, .3, .4], rtol=0, atol=1e-10)
+                    np.testing.assert_array_equal(channel.y, [1, 2, 4, 5])
+                    pd.testing.assert_frame_equal(next(iter(store.datasets.values())).frame, source)
+                    self.assertEqual(len(source), 5)
+                    self.assertEqual(path.read_bytes(), original)
+
+    def test_ambiguous_compact_date_mix_is_rejected_instead_of_used_as_seconds(self):
+        with tempfile.TemporaryDirectory() as root:
+            path = Path(root) / 'ambiguous-calendar.csv'
+            for invalid in (202611, 2026111):
+                with self.subTest(invalid=invalid):
+                    pd.DataFrame({'Date': [20261110, 20261110, invalid],
+                                  'Time': ['12:00:00.000', '12:00:00.100', '12:00:00.200'],
+                                  'Signal': [1, 2, 3]}).to_csv(path, index=False)
+                    original = path.read_bytes()
+                    with self.assertRaisesRegex(ValueError, 'calendar Date'):
+                        ingest(ChannelStore(), path)
+                    self.assertEqual(path.read_bytes(), original)
+
+    def test_sparse_explicit_numeric_clock_honors_millisecond_units(self):
+        frame = pd.DataFrame({'Clock Readout': [''] * 256 + ['100'] * 20 + ['bad'],
+                              'Signal': np.arange(277)})
+        before = frame.copy(deep=True)
+        store = ChannelStore()
+        channel = store.channels[ingest_table(store, 'Sparse clock', frame, 'unavailable.csv',
+                                             time_column='Clock Readout', coordinate_unit='ms')[0]]
+        np.testing.assert_allclose(channel.x * 60, np.full(20, .1), rtol=0, atol=1e-10)
+        np.testing.assert_array_equal(channel.y, np.arange(256, 276))
+        self.assertEqual(channel.attributes['original_coordinate_unit'], 'ms')
+        self.assertEqual(channel.attributes['coordinate_selection'], 'explicit')
+        pd.testing.assert_frame_equal(next(iter(store.datasets.values())).frame, before)
+        pd.testing.assert_frame_equal(frame, before)
+
+    def test_paired_date_clock_keeps_explicit_clock_unit_and_sample_overrides(self):
+        with tempfile.TemporaryDirectory() as root:
+            path = Path(root) / 'overrides.csv'
+            pd.DataFrame({'Date': [20261110, 20261110, 20261110],
+                          'Time': ['12:00:00.000', '12:00:00.100', '12:00:00.200'],
+                          'Elapsed': [1000, 1002, 1003], 'Signal': [1, 2, 3]}).to_csv(path, index=False, encoding='utf-8-sig')
+            for kwargs, expected, kind in (
+                    ({'time_column': 'Elapsed', 'coordinate_unit': 'ms'}, np.array([1000, 1002, 1003]) / 60000, 'time'),
+                    ({'coordinate_unit': 's'}, np.array([20261110, 20261110, 20261110]) / 60, 'time'),
+                    ({'force_sample': True}, [0, 1, 2], 'sample')):
+                with self.subTest(kwargs=kwargs):
+                    store = ChannelStore()
+                    ingest(store, path, **kwargs)
+                    channel = next(c for c in store.channels.values() if c.name == 'Signal')
+                    self.assertEqual(channel.coordinate_kind, kind)
+                    np.testing.assert_allclose(channel.x, expected, rtol=0, atol=1e-12)
+                    np.testing.assert_array_equal(channel.y, [1, 2, 3])
+
+    def test_retained_table_projection_keeps_source_and_coordinate_choices(self):
+        source = pd.DataFrame({'Clock Readout': [60., 60., 120.], 'Signal': [4., 5., 6.]}, index=[7, 3, 5])
+        source.attrs['instrument'] = {'name': 'Synthetic logger'}
+        before = source.copy(deep=True)
+        choices = (
+            ({}, 'automatic', None, 'sample', [0, 1, 2]),
+            ({'time_column': 'Clock Readout', 'coordinate_unit': 's'}, 'explicit', 'Clock Readout', 'time', [1, 1, 2]),
+            ({'force_sample': True}, 'sample', None, 'sample', [0, 1, 2]),
+            ({'time_column': 'Clock Readout', 'coordinate_unit': 'sample'}, 'sample', 'Clock Readout', 'sample', [60, 60, 120]),
+        )
+        for kwargs, selection, column, kind, expected in choices:
+            with self.subTest(kwargs=kwargs), patch('app_ingestion.read_tables', side_effect=AssertionError('Do not reread the source file')):
+                store = ChannelStore()
+                ingest_table(store, 'Retained sheet', source, 'unavailable.csv', **kwargs)
+                channel = next(c for c in store.channels.values() if c.name == 'Signal')
+                self.assertEqual(channel.attributes['coordinate_selection'], selection)
+                self.assertEqual(channel.attributes['coordinate_column'], column)
+                self.assertEqual(channel.coordinate_kind, kind)
+                np.testing.assert_array_equal(channel.x, expected)
+                np.testing.assert_array_equal(channel.y, [4, 5, 6])
+                dataset = next(iter(store.datasets.values()))
+                self.assertEqual((dataset.name, dataset.source), ('Retained sheet', 'unavailable.csv'))
+                self.assertIsNot(dataset.frame, source)
+                pd.testing.assert_frame_equal(dataset.frame, before)
+                pd.testing.assert_frame_equal(source, before)
+                self.assertEqual(dataset.frame.attrs, before.attrs)
+                self.assertEqual(source.attrs, before.attrs)
+        numeric_key = source.rename(columns={'Clock Readout': 0})
+        store = ChannelStore()
+        ids = ingest_table(store, 'Numeric heading', numeric_key, 'unavailable.xlsx', time_column=0, coordinate_unit='s')
+        self.assertEqual(len(ids), 1)
+        channel = store.channels[ids[0]]
+        self.assertEqual(channel.attributes['coordinate_column'], 0)
+        self.assertEqual(channel.attributes['coordinate_selection'], 'explicit')
+        np.testing.assert_array_equal(channel.x, [1, 1, 2])
+        pd.testing.assert_frame_equal(next(iter(store.datasets.values())).frame, numeric_key)
+
+    def test_multiple_tables_keep_separate_frames_and_coordinate_provenance(self):
+        tables = [
+            ('Timed sheet', pd.DataFrame({'\ufeffdatetime': ['="2026-11-10 12:00:00.000"', '="2026-11-10 12:00:00.100"'],
+                                         'Power [W]': [10, 20]})),
+            ('Untimed sheet', pd.DataFrame({'Clock readout': [100, 200, 300], 'Speed [RPM]': [1, 2, 3]}, index=[4, 5, 7])),
+        ]
+        store = ChannelStore()
+        with patch('app_ingestion.read_tables', return_value=tables) as reader:
+            ingest(store, 'missing-workbook.xlsx')
+        reader.assert_called_once_with('missing-workbook.xlsx')
+        self.assertEqual(len(store.datasets), 2)
+        for dataset, (name, frame) in zip(store.datasets.values(), tables):
+            self.assertEqual((dataset.name, dataset.source), (name, 'missing-workbook.xlsx'))
+            pd.testing.assert_frame_equal(dataset.frame, frame)
+            channels = [c for c in store.channels.values() if c.dataset_id == dataset.id]
+            for channel in channels:
+                self.assertEqual(channel.attributes['coordinate_selection'], 'automatic')
+                if name == 'Timed sheet':
+                    self.assertEqual(channel.attributes['coordinate_column'], '\ufeffdatetime')
+                    np.testing.assert_allclose(channel.x * 60, [0, .1], rtol=0, atol=1e-10)
+                else:
+                    self.assertEqual(channel.coordinate_kind, 'sample')
+                    self.assertIsNone(channel.attributes['coordinate_column'])
+                    np.testing.assert_array_equal(channel.x, [0, 1, 2])
+
     def test_utf8_bom_before_datetime_heading_with_excel_timestamp_literals(self):
         text=['="2026-10-31 00:00:00.001"','="2026-10-31 00:00:00.099"','="2026-10-31 00:02:19.600"']
         with tempfile.TemporaryDirectory() as root:

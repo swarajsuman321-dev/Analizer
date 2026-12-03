@@ -5,7 +5,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 from app_channel_store import Channel,ChannelStore
-from app_ingestion import ingest
+from app_ingestion import ingest,read_tables
 from app_time_units import normalize_minutes,presentation_statistics
 from app_signal_processing import IntervalSummary,transform
 from app_reporting import interval_tables
@@ -25,6 +25,30 @@ class MinutesTests(unittest.TestCase):
             pd.DataFrame({'time':[0,60,120],'water_temp':[20,30,40],'water_pressure':[0,100,200],'drum_speed':[0,40,0],'water_volume':[0,5,0],'process_state':[0,3,0],'heater_power':[0,2000,0]}).to_csv(path,index=False)
             store=ChannelStore();ingest(store,path)
             for c in store.channels.values():self.assertEqual(c.coordinate_unit,'min');np.testing.assert_allclose(c.x,[0,60,120])
+    def test_bom_simulation_minutes_preserve_duplicates_and_explicit_overrides(self):
+        with tempfile.TemporaryDirectory() as root:
+            path=Path(root)/'simulation.csv'
+            for heading in ('time',' time '):
+                frame=pd.DataFrame({heading:[1.25,1.25,1.251,1.252], 'drum_speed':[0,10,20,30],
+                                    'water_volume':[0,1,2,3], 'process_state':[0,1,2,3]})
+                frame.to_csv(path,index=False,encoding='utf-8-sig')
+                original=path.read_bytes();source=read_tables(path)[0][1]
+                for kwargs,expected,kind in (({},frame[heading].to_numpy(),'time'),
+                                             ({'coordinate_unit':'s'},frame[heading].to_numpy()/60,'time'),
+                                             ({'force_sample':True},np.arange(4),'sample')):
+                    with self.subTest(heading=heading,kwargs=kwargs):
+                        store=ChannelStore();ingest(store,path,**kwargs)
+                        channel=next(c for c in store.channels.values() if c.name=='drum_speed')
+                        self.assertEqual(channel.coordinate_kind,kind)
+                        self.assertEqual(channel.coordinate_unit,'min' if kind=='time' else 'sample')
+                        np.testing.assert_allclose(channel.x,expected,rtol=0,atol=1e-12)
+                        np.testing.assert_array_equal(channel.y,[0,10,20,30])
+                        pd.testing.assert_frame_equal(next(iter(store.datasets.values())).frame,source)
+                        self.assertEqual(path.read_bytes(),original)
+            pd.DataFrame({'time':[1.25,1.25,1.251,1.252],'Signal':[0,10,20,30]}).to_csv(path,index=False,encoding='utf-8-sig')
+            store=ChannelStore();ingest(store,path)
+            channel=next(c for c in store.channels.values() if c.name=='Signal')
+            np.testing.assert_allclose(channel.x,np.array([1.25,1.25,1.251,1.252])/60,rtol=0,atol=1e-12)
     def test_datetimes_convert_elapsed_seconds_to_minutes(self):
         with tempfile.TemporaryDirectory() as root:
             path=Path(root)/'data.csv';pd.DataFrame({'timestamp':pd.date_range('2026-10-15',periods=3,freq='30s'),'Power':[0,2,4]}).to_csv(path,index=False)

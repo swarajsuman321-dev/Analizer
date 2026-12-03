@@ -1,5 +1,14 @@
 # Appliance Signal Studio
 
+**Development source: 2.5.2 — fresh recording time import.** This branch recognizes
+the Chinese time heading `时间`, corrects additional date/time heading cases and
+adds an explicit time-column choice when table import would use sample numbers.
+The supplied recording now imports all 44,207 rows and 60 signals using their
+recorded timestamps, including duplicate times and gaps. Restored workspaces
+retain their saved coordinates. Native 2.5.2 packaging still needs validation;
+this is not a published 2.5.2 download. Progress and observed
+results are recorded in [workflow recovery](docs/WORKFLOW_RECOVERY_PROGRESS.md).
+
 **Version 2.5.1 is published.** This update fixes BOM-prefixed
 CSV time headings and synchronizes horizontal navigation in same-recording sample
 graphs. See the [2.5.1 release record](docs/RELEASE_2.5.1.md).
@@ -39,12 +48,17 @@ On Windows use `.venv\Scripts\python.exe`, or build a portable executable with
 ## Everyday workflow
 
 1. **Open** TDMS, CSV/text, Excel, ZIP-contained CSV, Parquet or JSON recordings. Data
-   loads directly into the current Analysis or Comparison workspace. Clocks are
-   detected from column names. Unlabelled numeric time is interpreted as seconds,
-   then converted to **minutes**, as are seconds, milliseconds, hours and timestamps.
+   loads into the current Analysis or Comparison workspace. Clocks are detected
+   from column names. Recognized numeric clocks without declared units retain the
+   existing seconds default and are converted to **minutes**, as are seconds,
+   milliseconds, hours and timestamps.
    Recognized simulator exports already in minutes are kept in minutes.
    Axes, cursor intervals, playback and processed reports use minutes; original
-   source tables keep their recorded values. Data without a clock remains sample-indexed.
+   source tables keep their recorded values. If ordinary Open cannot identify a
+   clock, choose the source time column and recorded unit, or explicitly choose
+   **Keep sample numbers**. No sampling interval is inferred. Each affected table
+   is reviewed before the selected batch is added; Cancel import keeps the
+   workspace unchanged.
 2. Check a channel to plot it; uncheck it to hide its trace. Each file checkbox
    selects or deselects only that file’s channels, including those hidden by its search filter.
    Checks reflect the visible panes of the current workspace. Selecting a tree
@@ -94,8 +108,8 @@ python -m pip check
 ```
 
 Linux GUI tests need an X display (Xorg dummy or Xvfb); Qt-only runs may use
-`QT_QPA_PLATFORM=offscreen`. The title bar and Windows EXE properties show **2.5.1**. The Windows build artifact
-is **ApplianceSignalStudio-Windows-v2.5.1**. The source and frozen entry share the same Qt
+`QT_QPA_PLATFORM=offscreen`. Development title bars and Windows EXE properties show **2.5.2**. The development Windows build artifact
+is **ApplianceSignalStudio-Windows-v2.5.2**. The source and frozen entry share the same Qt
 frontend. See [VALIDATION.md](VALIDATION.md) for measured results and limitations.
 
 ## Feature history

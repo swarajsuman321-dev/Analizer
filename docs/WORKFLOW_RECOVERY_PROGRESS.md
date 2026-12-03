@@ -8,8 +8,32 @@ Current release branch: `release/2.5.1`; recovered development branch:
 
 The user reports that updating 2.5.0 to 2.5.1 works, while directly downloading
 2.5.1 does not, and explicitly authorized accessing GitHub to fix the issue.
-Investigation is on `fix/timestamp-import-2026-12-03`. This distinction is not yet
-a reproduced root cause; do not describe a new fix or release as completed.
+Investigation and development are on `fix/timestamp-import-2026-12-03`.
+The user clarified that **only the automatically restored analysis works**;
+opening the original CSV fresh does not. Restore reuses saved coordinates,
+whereas fresh import detects them again. The user then supplied the current
+failing recording, and its fresh-import defect was reproduced and corrected.
+The public release remains 2.5.1; native 2.5.2 packaging is still pending.
+
+**Confirmed cause:** the first heading is BOM-prefixed `时间` (Chinese for time).
+The 2.5.1 clock detector removes the encoding marker but recognizes English
+headings only, so all 60 channels use samples 0 through 44,206. An isolated
+checkout of the published 2.5.1 tag reproduces this behavior. The correction
+recognizes normalized exact `时间` as a clock while retaining the original key.
+
+Independent verification of the supplied private CSV now passes for all 60
+signals and 44,207 rows. Every coordinate matches separately parsed ISO
+timestamps: 9,171.633 seconds / 152.86055 minutes, 3,311 duplicate times and 309
+gaps over one second (largest 3,730.691 seconds). All signal values, original
+source cells/keys and file hash are unchanged. No uniform interval is imposed.
+Only synthetic reproductions are committed; the uploaded CSV stays private.
+
+The actual recording also passes the real source GUI Open handler with empty
+settings, Save, Restore in a new empty-settings window and another fresh Open.
+Each of the three states verifies every channel's recorded coordinates, original
+table, minute-axis labels and unchanged source hash; the last state contains
+two complete recordings / 120 channels. This is Linux Qt source execution;
+the Windows packaged gate remains separate.
 
 - Downloaded the published standalone EXE again: 155,398,884 bytes, SHA-256
   `1bf61dacd1fdd270d39f29f362a03a0d315ba29e17341f01e99200d26615007d`.
@@ -28,27 +52,85 @@ a reproduced root cause; do not describe a new fix or release as completed.
   installing the required Qt dependencies in an isolated environment.
 - Both launch paths use the same workbench and importer. The update restart
   additionally restores a recovery workspace and its existing coordinate
-  arrays. No persistent automatic CSV time-column setting was found. The user
-  has been asked whether reopening the same original CSV with Ctrl+O also works
-  in the updated copy, as opposed to only the automatically restored session.
+  arrays. No persistent automatic CSV time-column setting was found. The user's
+  restored-only clarification is consistent with a fresh-import difference;
+  the later supplied recording established the unrecognized Chinese heading.
 - The EXE's extracted GUI code also passed the actual Open Data Files handler
   with empty settings and the two original recordings: 19 channels, two
   time/minute panes, zero application errors. This is still Linux Qt execution,
   not a native Windows process.
-- Closed a packaged-test coverage gap: the shared workbench smoke test now
+- Closed a packaged-test coverage gap: the shared workbench smoke test initially
   exercises a fresh GUI import of a synthetic BOM-prefixed, Excel-text-literal
   timestamp CSV, real save/restore handlers, and another fresh import after
   restoration. It checks source bytes/text, all six rows and two channels,
   minute coordinates/axis labels, a 0.50075-second span and submillisecond
   differences with separate empty settings directories. The focused unittest
-  passed (1 test), and the complete source workbench self-test passed. These
-  are verification improvements, not a demonstrated fix for the user's case.
-- A native diagnostic against the unchanged published EXE is being prepared.
+  passed (1 test), and the complete source workbench self-test passed. The
+  completed development smoke now runs four formats: combined datetime,
+  padded/BOM separate Date+Time, compact YYYYMMDD with clock text and exact
+  `时间`. The Chinese fixture preserves duplicate times, irregular fractional
+  intervals and a 120-second gap. All formats run fresh Open, Save, a new-window
+  Restore and another Open; the shared four-format regression passed.
+- The unchanged published EXE passed the native Windows diagnostic in
+  [run 47046157463](https://github.com/swarajsuman321-dev/Analizer/actions/runs/47046157463).
+  This launches the actual hash-verified EXE with isolated settings, opens and
+  saves through its native dialogs, checks the independently read workspace,
+  restores it and opens the CSV again. Both imports preserve six rows, two
+  signals, minute coordinates and the synthetic fixture's 0.5005-second span.
+  The synthetic source bytes and timestamp strings are unchanged. The harness
+  does not import application modules. See
+  `docs/validation/csv-fresh-download-2026-12-03.json`. This covers restoration,
+  not the complete 2.5.0-to-2.5.1 updater transaction or the later supplied CSV's
+  Chinese heading. The earlier passing English timestamp fixture does not
+  contradict the now reproduced defect.
 
-Next: complete the native fresh-launch versus restored-session diagnostic and
-use its evidence or the current failing recording to identify the actual defect.
-Do not silently rewrite restored sample coordinates: deliberate sample imports
-and failed legacy clock detection are not distinguished in old workspace data.
+### Development 2.5.2: fresh coordinate import
+
+The exact Chinese-heading defect and three additional fresh-import defects were
+reproduced and corrected in source:
+
+- Exact `时间` matching works with or without BOM/whitespace. Source keys stay
+  unchanged; longer labels describing remaining time are not matched as clocks.
+
+- Encoding markers or surrounding whitespace on separate Date/Time headings
+  could prevent pairing and lose subsecond timing. All clock-heading matching
+  now normalizes only the match and retains the original source keys and text.
+- Numeric YYYYMMDD dates paired with clock text could be interpreted as elapsed
+  date-number seconds. Paired calendar parsing now retains the clock, including
+  fractional seconds. Invalid or missing calendar cells remain in the source
+  table and are excluded only from the time projection. Explicit choices win.
+- A known simulator export with an encoding marker on its time heading could
+  lose the established minutes convention and compress the clock by 60 times.
+  The existing simulator signature now uses the original normalized clock key.
+
+`ingest_table` reprojects a retained table without rereading its file. It records
+automatic, explicit-column or sample coordinate selection, allowing ordinary
+Open to review only new automatic sample fallbacks. The coordinate-review UI
+lets the user choose the time column and recorded unit, or Keep sample numbers,
+for each affected table before adding the batch. Cancellation leaves the existing
+workspace unchanged. No sampling rate is guessed; restored
+workspaces and explicit sample imports keep their saved choices.
+
+Independent review also verified that short malformed compact dates cannot be
+accepted as different calendar dates, and sparse numeric time columns retain
+their explicit unit and nonzero coordinate origin. The complete selected column
+is checked before reprojection; a bounded preview cannot cause an implicit unit.
+All 12 focused coordinate-review GUI tests pass, including real worker execution,
+single merge, cancellation, mixed batches and separate ZIP table choices.
+
+An earlier backend checkpoint passed 60 focused tests together (CSV timestamp
+literals, minute coordinates, workbench core, CSV comparison and simulation
+packages). Both earlier private CSV files were rechecked with unchanged source
+tables/file hashes, all rows and signals, a 0.100-second median interval and their
+original 168.402/188.103-second spans. The final CSV suite now has 16 passing
+tests after independent review and the actual Chinese-heading reproduction.
+Development identity/manual are 2.5.2;
+the public release and update feed remain 2.5.1.
+
+Next: complete the integrated source suite (running) and native packaging gates.
+Do not silently rewrite restored sample coordinates: deliberate
+sample imports and failed legacy clock detection are not distinguished in old
+workspace data.
 
 ## Current status: 2.5.1 published; corporate export delivery validated
 

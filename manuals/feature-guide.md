@@ -45,6 +45,38 @@ Use **Tools → Data → Import with coordinate settings…** when automatic coo
 
 Example: a logger's `Elapsed` column contains seconds. Choose `Elapsed` and `s`; a coordinate of 120 becomes 2 minutes. Choose Sample index for an untimed sequence instead of inventing its sampling frequency. The selector lists columns from the first table in a multi-table input.
 
+## Choose recording time on fresh import | 2.5.2
+
+**Open** and **Ctrl+O** continue to load recognized time columns automatically.
+If automatic detection would use sample numbers for a table, **Choose recording
+time** identifies the source file and table before adding the recording.
+
+Choose the original column that records time. For numeric values, choose the
+recorded unit: seconds, milliseconds, microseconds, minutes or hours. A declared
+unit may already be selected; an ambiguous numeric column requires your choice.
+Timestamp text is parsed as recorded. The result uses minutes while the original
+column names, timestamp text and source rows remain available in Channel Table.
+The app does not infer a sampling frequency from signal values or row count.
+
+For a recording without time data, choose **Keep sample numbers** and
+**Continue**. Samples have no elapsed-time unit. Each affected table in a ZIP,
+workbook or multifile selection is reviewed separately; recognized clocks keep
+their detected coordinates. **Cancel import** discards the pending selection
+without changing the existing workspace. Files are added after all required
+choices have been accepted.
+
+Separate `Date` and `Time` headings tolerate an encoding marker and surrounding
+spaces. The recorded Chinese heading `时间` is also recognized automatically,
+including when preceded by an encoding marker. A numeric `YYYYMMDD` calendar date paired with clock text retains the
+clock's fractional precision. Known simulator exports keep their minute time
+unit when the heading includes an encoding marker. Invalid timestamp rows remain
+in the source table and are excluded only from plotted time projections.
+Duplicate timestamps, unequal intervals and gaps retain their recorded positions.
+
+Restoring a saved workspace retains its saved coordinate arrays. Reopen the
+original recording to apply current import detection or review a different time
+column. An explicitly chosen sample import is not converted into elapsed time.
+
 ## Time and value units | 2.1.0
 
 Recognized time coordinates are presented in **minutes**, including seconds/milliseconds/hour imports. Time-valued measurements such as remaining time also use minutes when their source unit is declared. Frequency-domain channels retain Hz; sample-indexed channels retain sample units. Original source tables are not rewritten by these display conversions.

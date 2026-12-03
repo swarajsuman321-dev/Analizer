@@ -14,6 +14,8 @@ class FreshCsvTimingTests(unittest.TestCase):
         self.assertEqual(result['rows_per_recording'], 6)
         self.assertEqual(result['channels_per_recording'], 2)
         self.assertAlmostEqual(result['span_seconds'], .50075)
+        self.assertEqual(result['formats'], ['bom_datetime', 'bom_split_datetime', 'numeric_calendar_clock', 'bom_chinese_time'])
+        self.assertAlmostEqual(result['format_spans_seconds']['bom_chinese_time'], 120.201123)
 
 
 if __name__ == '__main__':

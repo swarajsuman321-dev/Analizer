@@ -1,0 +1,64 @@
+{
+  "date": "2026-12-03",
+  "status": "passed",
+  "workflow_url": "https://github.com/swarajsuman321-dev/Analizer/actions/runs/47046157463",
+  "workflow_run_id": 47046157463,
+  "workflow_job_id": 144046317743,
+  "diagnostic_commit": "ec70c720e9091c336b974ab864f89d2a8cbf1952",
+  "platform": "Native Windows GitHub Actions runner",
+  "tested_asset": {
+    "url": "https://github.com/swarajsuman321-dev/Analizer/releases/download/v2.5.1/ApplianceSignalStudio.exe",
+    "bytes": 155398884,
+    "sha256": "1bf61dacd1fdd270d39f29f362a03a0d315ba29e17341f01e99200d26615007d"
+  },
+  "launches": [
+    {
+      "label": "fresh",
+      "title": "Appliance Signal Studio · 2.5.1",
+      "argument_names": [],
+      "exact_executable_path_verified": true
+    },
+    {
+      "label": "recovery",
+      "title": "Appliance Signal Studio · 2.5.1",
+      "argument_names": [
+        "--restore"
+      ],
+      "exact_executable_path_verified": true
+    }
+  ],
+  "checks": {
+    "empty_first_launch": true,
+    "fresh_import": {
+      "recordings": 1,
+      "channels": 2,
+      "rows_per_channel": 6,
+      "coordinate_kind": "time",
+      "coordinate_unit": "min",
+      "span_seconds": 0.5005
+    },
+    "restored_values_equal": true,
+    "reopened_after_recovery": {
+      "recordings": 2,
+      "channels": 4,
+      "rows_per_channel": 6,
+      "coordinate_kind": "time",
+      "coordinate_unit": "min",
+      "span_seconds": 0.5005
+    },
+    "source_bytes_unchanged_sha256": "f76fb3e2e667057c218dc63df9c70d644f9426869b08b1b57a961d5e6ae42b32"
+  },
+  "artifact": {
+    "id": 15689589085,
+    "name": "Published-2.5.1-CSV-timing-47046157463",
+    "size_bytes": 158599,
+    "retention_days": 14
+  },
+  "limitations": [
+    "Synthetic CSV only; no claim about an unavailable user recording.",
+    "Recovery launch is not a complete 2.5.0-to-2.5.1 updater transaction.",
+    "UI automation failures are diagnostic failures, not proven parser defects."
+  ],
+  "user_followup": "The user confirmed that only the automatically restored analysis works. The current freshly failing recording has been requested; recovered earlier originals import correctly.",
+  "new_application_release_created": false
+}

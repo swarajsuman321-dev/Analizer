@@ -520,11 +520,14 @@ class AdvancedStudioWindow(QtWidgets.QMainWindow):
                 checkpoint(f'Loading {Path(path).name} ({index+1}/{len(paths)})',index,len(paths));ingest(store,path);checkpoint()
             return store
         workspace=self.active_workspace
-        self.background(load,lambda other:self.finish_import(other,workspace,plot_import=plot_import),title='Opening recordings')
+        self.background(load,lambda other:self.finish_import(other,workspace,plot_import=plot_import,review_coordinates=True),title='Opening recordings')
         return True
 
-    def finish_import(self,other,workspace=None,*,plot_import=True):
+    def finish_import(self,other,workspace=None,*,plot_import=True,review_coordinates=False):
         if not other.channels:raise ValueError('No numeric measurement channels were found. Check the file format, coordinate column and unit settings.')
+        if review_coordinates:
+            from app_coordinate_import import review_import_coordinates
+            if review_import_coordinates(self,other,lambda reviewed:self.finish_import(reviewed,workspace,plot_import=plot_import)):return
         if self.review_tdms_import(other):self.merge_store(other,workspace,plot_import=plot_import)
 
     def review_tdms_import(self,other):
