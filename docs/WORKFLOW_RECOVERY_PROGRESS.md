@@ -4,6 +4,52 @@ Published release: **2.5.1**, independently verified on 2 November 2026.
 Current release branch: `release/2.5.1`; recovered development branch:
 `feature/recover-analysis-workflow`.
 
+## 3 December 2026: direct-download timing investigation
+
+The user reports that updating 2.5.0 to 2.5.1 works, while directly downloading
+2.5.1 does not, and explicitly authorized accessing GitHub to fix the issue.
+Investigation is on `fix/timestamp-import-2026-12-03`. This distinction is not yet
+a reproduced root cause; do not describe a new fix or release as completed.
+
+- Downloaded the published standalone EXE again: 155,398,884 bytes, SHA-256
+  `1bf61dacd1fdd270d39f29f362a03a0d315ba29e17341f01e99200d26615007d`.
+  The standalone updater validates the same release asset, size and hash.
+- Inspected Python code inside that EXE. Its `app_ingestion`, `app_data`,
+  `app_time_units`, `app_simulation`, `app_workspace_io`, `app_version`,
+  `app_workbench` and `app_updates` bytecode matches the current source after
+  excluding build-path metadata. The bundled version is 2.5.1, dated 2026-11-02.
+- Reused the two original private November CSV recordings. Current source and
+  the actual EXE's extracted importer code both import 1,685/1,882 rows and
+  11/8 signals with minute coordinates, spans of 168.402/188.103 seconds and a
+  median interval of 0.100 seconds. This executes bundled Python code with the
+  matching local pandas 2.2.3/NumPy 2.3.5 dependencies; it is not execution of
+  the Windows EXE. The private recordings are not added to Git.
+- All 14 existing CSV-literal and time-unit regressions passed locally after
+  installing the required Qt dependencies in an isolated environment.
+- Both launch paths use the same workbench and importer. The update restart
+  additionally restores a recovery workspace and its existing coordinate
+  arrays. No persistent automatic CSV time-column setting was found. The user
+  has been asked whether reopening the same original CSV with Ctrl+O also works
+  in the updated copy, as opposed to only the automatically restored session.
+- The EXE's extracted GUI code also passed the actual Open Data Files handler
+  with empty settings and the two original recordings: 19 channels, two
+  time/minute panes, zero application errors. This is still Linux Qt execution,
+  not a native Windows process.
+- Closed a packaged-test coverage gap: the shared workbench smoke test now
+  exercises a fresh GUI import of a synthetic BOM-prefixed, Excel-text-literal
+  timestamp CSV, real save/restore handlers, and another fresh import after
+  restoration. It checks source bytes/text, all six rows and two channels,
+  minute coordinates/axis labels, a 0.50075-second span and submillisecond
+  differences with separate empty settings directories. The focused unittest
+  passed (1 test), and the complete source workbench self-test passed. These
+  are verification improvements, not a demonstrated fix for the user's case.
+- A native diagnostic against the unchanged published EXE is being prepared.
+
+Next: complete the native fresh-launch versus restored-session diagnostic and
+use its evidence or the current failing recording to identify the actual defect.
+Do not silently rewrite restored sample coordinates: deliberate sample imports
+and failed legacy clock detection are not distinguished in old workspace data.
+
 ## Current status: 2.5.1 published; corporate export delivery validated
 
 The new cloud workspace is connected. The user explicitly requested publication
