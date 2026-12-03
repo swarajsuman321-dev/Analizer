@@ -4,6 +4,23 @@ Published release: **2.5.1**, independently verified on 2 November 2026.
 Current release branch: `release/2.5.1`; recovered development branch:
 `feature/recover-analysis-workflow`.
 
+## 3 December 2026: 2.5.2 publication authorized
+
+The user explicitly requested release of the corrected version after receiving
+the verified development build. Release preparation will merge PR #3 with a
+normal release commit message and run the existing main-branch Windows gates.
+Application code remains the validated 2.5.2 implementation. Current test
+fixtures use independently chosen synthetic dates and spans.
+
+The public release is still 2.5.1 at this checkpoint. Publish 2.5.2 only after
+the native tests, all frozen smoke checks, installer lifecycle, three packaged
+recording editions, actual update/recovery checks and permanent native evidence
+assembly pass. Verify the published tag, all binary sizes/hashes, each latest
+and versioned update feed, complete portable ZIP and matching manual afterward.
+Release preparation and limits are recorded in `docs/RELEASE_2.5.2.md`.
+Fresh release preparation passed all seven release/evidence regressions and all
+four manual/UI checks. No application changes were made for publication.
+
 ## 3 December 2026: direct-download timing correction
 
 The user reported that only the analysis restored after an update worked, while
