@@ -1,0 +1,47 @@
+name: Published CSV timing diagnostics
+on:
+  push:
+    branches: [fix/timestamp-import-2026-12-03]
+    paths:
+      - scripts/check_fresh_csv_download.py
+      - .github/workflows/csv-timing-diagnostics.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: published-csv-timing-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  published-standalone:
+    runs-on: windows-latest
+    timeout-minutes: 12
+    env:
+      PYTHONUTF8: "1"
+      PYTHONIOENCODING: utf-8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          architecture: x64
+      - name: Install native UI diagnostic dependencies
+        run: python -m pip install --disable-pip-version-check --only-binary=:all: pywinauto==0.6.9 numpy==2.2.6 Pillow==11.3.0
+      - name: Test the unchanged published standalone EXE
+        shell: pwsh
+        timeout-minutes: 9
+        run: |
+          python -u scripts/check_fresh_csv_download.py --output build/fresh-csv-download
+          exit $LASTEXITCODE
+      - name: Upload synthetic timing diagnostic evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Published-2.5.1-CSV-timing-${{ github.run_id }}
+          path: |
+            build/fresh-csv-download/*.json
+            build/fresh-csv-download/*.npz
+            build/fresh-csv-download/*.csv
+            build/fresh-csv-download/*.png
+            build/fresh-csv-download/*.txt
+          if-no-files-found: warn
+          retention-days: 14
