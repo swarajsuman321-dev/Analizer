@@ -1,4 +1,146 @@
 """Bundle smoke test for the modern frontend and its core runtime dependencies."""
+def check_fresh_csv_timing():
+    """Check real fresh-open and recovery paths in source and frozen runtimes."""
+    import csv
+    import os
+    import sys
+    import tempfile
+    import time
+    from datetime import datetime, timedelta
+    from pathlib import Path
+    from unittest.mock import patch
+    import numpy as np
+    from PySide6 import QtWidgets
+    from app_workbench import AdvancedStudioWindow
+
+    app = QtWidgets.QApplication.instance() or QtWidgets.QApplication([])
+    stamps = ['="2026-11-10 12:00:00.123456"', '="2026-11-10 12:00:00.223456"',
+              '="2026-11-10 12:00:00.323456"', '="2026-11-10 12:00:00.423956"',
+              '="2026-11-10 12:00:00.523956"', '="2026-11-10 12:00:00.624206"']
+    seconds = np.array([0., .1, .2, .3005, .4005, .50075])
+    readings = {'Power [W]': [10, 20, 30, 40, 50, 60],
+                'Speed [RPM]': [0, 50, 100, 50, 0, 25]}
+    clocks = ['="' + stamp[2:-1].split(' ', 1)[1] + '"' for stamp in stamps]
+    formats = {
+        'bom_datetime': {'datetime': stamps},
+        'bom_split_datetime': {' Date ': ['="2026-11-10"'] * 6, ' Time ': clocks},
+        'numeric_calendar_clock': {'Date': [20261110] * 6, 'Time': clocks},
+    }
+    # Preserve real clock irregularity: a duplicate and a long gap are not a 10 Hz grid.
+    irregular_us = [0, 99000, 99000, 201000, 120201000, 120201123]
+    origin = datetime(2026, 11, 10, 12, 0, 0, 123456)
+    formats['bom_chinese_time'] = {'时间': [(origin + timedelta(microseconds=value)).strftime('%Y-%m-%d %H:%M:%S.%f')
+                                         for value in irregular_us]}
+    timings = {name: seconds for name in formats}
+    timings['bom_chinese_time'] = np.array(irregular_us) / 1000000
+    errors = []
+
+    def require(condition, message):
+        if not condition:
+            raise RuntimeError(message)
+
+    def events():
+        app.processEvents()
+        time.sleep(.025)  # Release the GIL so the real Python worker can finish.
+        app.processEvents()
+
+    def wait(window):
+        deadline = time.monotonic() + 30
+        while (window.busy or window.workers) and time.monotonic() < deadline:
+            events()
+        if window.busy or window.workers:
+            window.cancel_operation()
+            cleanup = time.monotonic() + 5
+            while (window.busy or window.workers) and time.monotonic() < cleanup:
+                events()
+            raise RuntimeError('CSV timing check worker exceeded its 30-second deadline')
+        events()
+        if errors:
+            raise RuntimeError('CSV timing check application errors: ' + '; '.join(errors))
+
+    def check_format(root, clock_columns, expected_seconds):
+        path = root / 'synthetic-clock.csv'
+        with path.open('w', encoding='utf-8-sig', newline='') as stream:
+            writer = csv.writer(stream)
+            writer.writerow([*clock_columns, *readings])
+            writer.writerows(zip(*clock_columns.values(), *readings.values()))
+        original = path.read_bytes()
+        workspace = root / 'timing-workspace.json'
+
+        def verify(window, count):
+            require(len(window.store.datasets) == count, 'Fresh open did not add a recording')
+            require(len(window.store.channels) == count * len(readings), 'CSV signals were lost')
+            for dataset in window.store.datasets.values():
+                frame = dataset.frame
+                require(len(frame) == len(stamps), 'Source rows were lost')
+                for index, (name, values) in enumerate(clock_columns.items()):
+                    require(str(frame.columns[index]).lstrip('\ufeff') == name, 'Original clock heading changed')
+                    require(frame.iloc[:, index].tolist() == values, 'Original clock text or date values changed')
+                for name, values in readings.items():
+                    np.testing.assert_array_equal(frame[name], values)
+            for channel in window.store.channels.values():
+                require((channel.coordinate_kind, channel.coordinate_unit) == ('time', 'min'), 'CSV used sample coordinates')
+                require(channel.attributes['time_origin'] == '2026-11-10T12:00:00.123456', 'Timestamp origin lost precision')
+                np.testing.assert_allclose(channel.x, expected_seconds / 60, rtol=0, atol=1e-12)
+                np.testing.assert_allclose(np.diff(channel.x) * 60, np.diff(expected_seconds), rtol=0, atol=1e-10)
+                np.testing.assert_array_equal(channel.y, readings[channel.name])
+            panes = [pane for pane in window.dashboard.visible_panes() if pane.ids]
+            require(panes, 'Freshly opened CSV was not plotted')
+            for pane in panes:
+                axis = pane.getAxis('bottom')
+                require(pane.coordinate == ('time', 'min'), 'Plot coordinate is not time in minutes')
+                require((axis.labelText, axis.labelUnits) == ('time', 'min'), 'Plot axis labels do not match its clock')
+            require(path.read_bytes() == original, 'Opening or restoring rewrote the source CSV')
+
+        def open_csv(window):
+            with patch.object(QtWidgets.QFileDialog, 'getOpenFileNames', return_value=([str(path)], 'Data')):
+                require(window.open_data(), 'Open Data Files did not start')
+            wait(window)
+
+        with patch.object(QtWidgets.QMessageBox, 'warning', side_effect=lambda *args: errors.append(str(args[-1]))), \
+                patch.object(sys, 'excepthook', side_effect=lambda kind, value, traceback: errors.append(str(value))):
+            for restore in (False, True):
+                # Separate empty settings prove neither run relies on prior configuration.
+                settings = root / ('restored-settings' if restore else 'fresh-settings')
+                with patch.dict(os.environ, {'ANALIZER_SETTINGS_DIR': str(settings), 'ANALIZER_OUTPUT_DIR': str(root / 'output')}):
+                    window = AdvancedStudioWindow()
+                    try:
+                        window.show()
+                        events()
+                        require(not window.store.channels and not window.store.datasets, 'Workbench did not start empty')
+                        if restore:
+                            with patch.object(QtWidgets.QFileDialog, 'getOpenFileName', return_value=(str(workspace), 'Workspace')):
+                                window.restore()
+                            wait(window)
+                            verify(window, 1)
+                            open_csv(window)
+                            verify(window, 2)
+                        else:
+                            open_csv(window)
+                            verify(window, 1)
+                            with patch.object(QtWidgets.QFileDialog, 'getSaveFileName', return_value=(str(workspace), 'Workspace')):
+                                window.save()
+                            wait(window)
+                            require(workspace.is_file(), 'Workspace save did not finish')
+                    finally:
+                        window.close()
+                        app.processEvents()
+            if errors:
+                raise RuntimeError('CSV timing check application errors: ' + '; '.join(errors))
+    with tempfile.TemporaryDirectory(prefix='analyzer_csv_timing_') as directory:
+        for name, clock_columns in formats.items():
+            root = Path(directory) / name
+            root.mkdir()
+            try:
+                check_format(root, clock_columns, timings[name])
+            except Exception as exc:
+                raise RuntimeError(f'{name} fresh CSV timing check failed: {exc}') from exc
+    return {'fresh_open': True, 'workspace_restore': True, 'fresh_open_after_restore': True,
+            'rows_per_recording': len(stamps), 'channels_per_recording': len(readings),
+            'span_seconds': float(seconds[-1]), 'source_preserved': True, 'formats': list(formats),
+            'format_spans_seconds': {name: float(values[-1]) for name, values in timings.items()}}
+
+
 def self_test():
     import tempfile
     from pathlib import Path
@@ -8,6 +150,7 @@ def self_test():
     from app_signal_processing import transform
     from app_workspace_io import save_workspace,load_workspace,render_report
     app=QtWidgets.QApplication.instance() or QtWidgets.QApplication([])
+    csv_timing = check_fresh_csv_timing()
     window=AdvancedStudioWindow();window.show()
     from app_channel_store import Channel
     x=np.linspace(0,10,1001)
@@ -94,5 +237,5 @@ def self_test():
                 export_engineering(root/('engineering.'+suffix),engineering_store,[engineering])
             if list(pd.read_excel(root/'engineering.xlsx',sheet_name=None))!=SHEETS:raise RuntimeError('Engineering workbook sheets missing')
             if hasattr(window.dashboard,'quick_zoom_bar'):raise RuntimeError('Duplicate navigation controls remain')
-        return {'qt_gui_checked':True,'channels':len(window.store.channels),'checks':['Qt startup','application and window icons','bundled version manual','separate About and User Manual windows','single header navigation and fixed hover readout','per-file channel controls','Windows product/version identity','TDMS reader and units','TDMS parameter review and saved template','whole recording removal','mouse XY hover','synthetic channel data','FFT coordinate separation','portable workspace','SVG presentation','PDF/PNG reports','interval Excel/CSV','presets','normalized tracks','extension hooks and Qt plot','full workbook','image-reference calibration','bundled appliance profiles','engineering KPI energy','engineering PDF and nine-sheet workbook']}
+        return {'qt_gui_checked':True,'channels':len(window.store.channels),'csv_timing':csv_timing,'checks':['Qt startup','fresh BOM CSV timestamps and recovery timing','application and window icons','bundled version manual','separate About and User Manual windows','single header navigation and fixed hover readout','per-file channel controls','Windows product/version identity','TDMS reader and units','TDMS parameter review and saved template','whole recording removal','mouse XY hover','synthetic channel data','FFT coordinate separation','portable workspace','SVG presentation','PDF/PNG reports','interval Excel/CSV','presets','normalized tracks','extension hooks and Qt plot','full workbook','image-reference calibration','bundled appliance profiles','engineering KPI energy','engineering PDF and nine-sheet workbook']}
     finally:window.close();app.processEvents()

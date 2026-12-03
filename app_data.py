@@ -404,6 +404,12 @@ def normalize_program_stage_series(series):
         result[~finite & label_mask] = stage
     return pd.Series(result, index=values.index, name=values.name, dtype=float)
 
+def normalize_clock_heading(column):
+    """Match clock headings without changing recorded column keys or text."""
+    heading = str(column).strip().lstrip('\ufeff').strip().lower()
+    return {'时间': 'time'}.get(heading, heading)
+
+
 def timestamp_text(target):
     """Unwrap instrument-exported Excel text literals without evaluating formulas.
 
@@ -413,6 +419,18 @@ def timestamp_text(target):
     return text.str.replace(r'^="([^"]*)"$', r'\1', regex=True)
 
 
+def _compact_calendar_text(target):
+    """Recognize YYYYMMDD while retaining invalid rows for date-parser coercion."""
+    # Missing numeric CSV cells can promote the remaining integral dates to float.
+    text = timestamp_text(target).str.replace(r'^(\d{8})\.0+$', r'\1', regex=True)
+    present = text.notna() & text.ne('')
+    valid = text.str.fullmatch(r'\d{8}').fillna(False)
+    if present.any() and valid.sum() >= present.sum() * .8:
+        # strptime accepts short month/day fields even with this explicit format.
+        return text.where(valid)
+    return None
+
+
 def _parse_timestamp_column(target, column_name, unit_hint='', excel=False):
     """Parse absolute timestamps, elapsed units and clock rollover consistently."""
     if pd.api.types.is_datetime64_any_dtype(target):
@@ -420,10 +438,11 @@ def _parse_timestamp_column(target, column_name, unit_hint='', excel=False):
     text = timestamp_text(target)
     numeric = pd.to_numeric(text, errors='coerce')
     present = text.notna() & text.ne('')
+    name = re.sub(r'[_\[\]()]', ' ', f'{column_name} {unit_hint}'.lower())
+    calendar = _compact_calendar_text(target) if any(token in name for token in ('date', 'datum')) else None
+    if calendar is not None:
+        return pd.to_datetime(calendar, format='%Y%m%d', errors='coerce')
     if present.any() and numeric.notna().sum() >= present.sum() * 0.8:
-        name = re.sub(r'[_\[\]()]', ' ', f'{column_name} {unit_hint}'.lower())
-        if any(token in name for token in ('date', 'datum')) and text.dropna().str.fullmatch(r'\d{8}').all():
-            return pd.to_datetime(text, format='%Y%m%d', errors='coerce')
         explicit_unit = next((unit for pattern, unit in (
             (r'\b(?:ns|nanoseconds?)\b', 'ns'),
             (r'\b(?:us|µs|μs|usec|microseconds?)\b', 'us'),
@@ -464,7 +483,7 @@ def extract_datetime_series(df, fallback=True):
     """Return indexed timestamps without treating remaining-time signals as clocks."""
     if df.empty:
         return pd.Series(pd.NaT, index=df.index, dtype='datetime64[ns]')
-    names = {column: re.sub(r'[_-]+', ' ', str(column).strip().lower()) for column in df.columns}
+    names = {column: re.sub(r'[_-]+', ' ', normalize_clock_heading(column)) for column in df.columns}
     date_col = next((c for c, name in names.items() if name in ('date', 'datum', 'day', 'tag')), None)
     time_col = next((c for c, name in names.items() if name in ('time', 'zeit', 'uhrzeit')), None)
     if date_col is not None and time_col is not None:

@@ -1,5 +1,19 @@
 # Appliance Signal Studio
 
+**Development source: 2.5.2 — fresh recording time import.** This branch recognizes
+the Chinese time heading `时间`, corrects additional date/time heading cases and
+adds an explicit time-column choice when table import would use sample numbers.
+Recognized clocks use their recorded timestamps, preserving duplicate times and
+gaps. Restored workspaces retain their saved coordinates.
+[Native Windows validation passed](https://github.com/swarajsuman321-dev/Analizer/actions/runs/47049980718):
+639 tests passed with one skip, all three packages passed 53 recording checks
+each, and installer/update recovery checks passed.
+[Download the tested 2.5.2 build](https://github.com/swarajsuman321-dev/Analizer/actions/runs/47049980718/artifacts/15694653296)
+or review [PR #3](https://github.com/swarajsuman321-dev/Analizer/pull/3).
+This is a validated development build; the published release below remains
+2.5.1. Progress and observed results are recorded in
+[workflow recovery](docs/WORKFLOW_RECOVERY_PROGRESS.md).
+
 **Version 2.5.1 is published.** This update fixes BOM-prefixed
 CSV time headings and synchronizes horizontal navigation in same-recording sample
 graphs. See the [2.5.1 release record](docs/RELEASE_2.5.1.md).
@@ -39,12 +53,17 @@ On Windows use `.venv\Scripts\python.exe`, or build a portable executable with
 ## Everyday workflow
 
 1. **Open** TDMS, CSV/text, Excel, ZIP-contained CSV, Parquet or JSON recordings. Data
-   loads directly into the current Analysis or Comparison workspace. Clocks are
-   detected from column names. Unlabelled numeric time is interpreted as seconds,
-   then converted to **minutes**, as are seconds, milliseconds, hours and timestamps.
+   loads into the current Analysis or Comparison workspace. Clocks are detected
+   from column names. Recognized numeric clocks without declared units retain the
+   existing seconds default and are converted to **minutes**, as are seconds,
+   milliseconds, hours and timestamps.
    Recognized simulator exports already in minutes are kept in minutes.
    Axes, cursor intervals, playback and processed reports use minutes; original
-   source tables keep their recorded values. Data without a clock remains sample-indexed.
+   source tables keep their recorded values. If ordinary Open cannot identify a
+   clock, choose the source time column and recorded unit, or explicitly choose
+   **Keep sample numbers**. No sampling interval is inferred. Each affected table
+   is reviewed before the selected batch is added; Cancel import keeps the
+   workspace unchanged.
 2. Check a channel to plot it; uncheck it to hide its trace. Each file checkbox
    selects or deselects only that file’s channels, including those hidden by its search filter.
    Checks reflect the visible panes of the current workspace. Selecting a tree
@@ -94,8 +113,8 @@ python -m pip check
 ```
 
 Linux GUI tests need an X display (Xorg dummy or Xvfb); Qt-only runs may use
-`QT_QPA_PLATFORM=offscreen`. The title bar and Windows EXE properties show **2.5.1**. The Windows build artifact
-is **ApplianceSignalStudio-Windows-v2.5.1**. The source and frozen entry share the same Qt
+`QT_QPA_PLATFORM=offscreen`. Development title bars and Windows EXE properties show **2.5.2**. The development Windows build artifact
+is **ApplianceSignalStudio-Windows-v2.5.2**. The source and frozen entry share the same Qt
 frontend. See [VALIDATION.md](VALIDATION.md) for measured results and limitations.
 
 ## Feature history
@@ -181,7 +200,7 @@ Installed updates launched by **v2.4.2 or later** run Setup quietly, then reopen
 
 **Open** now accepts `.tdms` directly, including LabSys `dTime / Value / Status` groups and NI waveform channels. Each measurement keeps its own timestamps and sample count; time is displayed in minutes. Declared engineering units, source metadata and quality flags are retained. Invalid-quality points remain unknown. Existing engineering values are not scaled a second time, and metadata expressions are never executed. Undeclared units remain editable in Properties. The reader is bundled: no NI installation is required.
 
-Move the mouse over a plot for a live crosshair, pointer X/Y coordinates on the independent axis scales, and the nearest trace's actual sample time/value/unit. Hovering leaves A/B cursors and their locks unchanged. State traces show ON/OFF; hover guides disappear outside the plot and stay out of saved reports. The reader was checked against the supplied 27-channel recording (305,779 measurements, approximately 232.37 minutes), with source-value comparisons, workspace restoration and PDF/PNG/CSV exports. Approved reusable fixtures are committed under tests/samples/recordings; raw measurement fixtures are not bundled in executables.
+Move the mouse over a plot for a live crosshair, pointer X/Y coordinates on the independent axis scales, and the nearest trace's actual sample time/value/unit. Hovering leaves A/B cursors and their locks unchanged. State traces show ON/OFF; hover guides disappear outside the plot and stay out of saved reports. Reader validation covered source-value comparisons, workspace restoration and PDF/PNG/CSV exports. Approved reusable fixtures are committed under tests/samples/recordings; raw measurement fixtures are not bundled in executables.
 
 TDMS also works in recording alignment and bench comparison. Those workflows use a derived union of the recorded timestamps, carrying only earlier readings for at most five seconds (the synchronization engine’s existing tolerance). The direct Analysis view keeps the native channel clocks. Alignment retains the untouched TDMS source table separately from this synchronized projection.
 

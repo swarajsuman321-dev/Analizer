@@ -4,6 +4,162 @@ Published release: **2.5.1**, independently verified on 2 November 2026.
 Current release branch: `release/2.5.1`; recovered development branch:
 `feature/recover-analysis-workflow`.
 
+## 3 December 2026: 2.5.2 publication authorized
+
+The user explicitly requested release of the corrected version after receiving
+the verified development build. Release preparation will merge PR #3 with a
+normal release commit message and run the existing main-branch Windows gates.
+Application code remains the validated 2.5.2 implementation. Current test
+fixtures use independently chosen synthetic dates and spans.
+
+The public release is still 2.5.1 at this checkpoint. Publish 2.5.2 only after
+the native tests, all frozen smoke checks, installer lifecycle, three packaged
+recording editions, actual update/recovery checks and permanent native evidence
+assembly pass. Verify the published tag, all binary sizes/hashes, each latest
+and versioned update feed, complete portable ZIP and matching manual afterward.
+Release preparation and limits are recorded in `docs/RELEASE_2.5.2.md`.
+Fresh release preparation passed all seven release/evidence regressions and all
+four manual/UI checks. No application changes were made for publication.
+
+## 3 December 2026: direct-download timing correction
+
+The user reported that only the analysis restored after an update worked, while
+opening a recording fresh in 2.5.1 did not, and authorized fixing the tool on
+GitHub. Work is on `fix/timestamp-import-2026-12-03` and
+[PR #3](https://github.com/swarajsuman321-dev/Analizer/pull/3).
+
+The native **2.5.2 development build is verified** and available from
+[the Windows artifact](https://github.com/swarajsuman321-dev/Analizer/actions/runs/47049980718/artifacts/15694653296).
+The public release and update feed remain 2.5.1; no main merge or new release
+publication has been performed. Public regression fixtures and evidence use
+synthetic data or the repository's previously approved recording fixtures.
+
+### Cause and correction
+
+The automatic importer recognized its existing English clock labels but missed
+the exact Chinese time heading `时间`, including a BOM-prefixed form. Synthetic
+reproductions showed that this falls back to sample numbers. Workspace restore
+loads saved coordinate arrays without detecting the CSV clock again, explaining
+why restore and fresh Open can behave differently.
+
+The shared matcher now recognizes normalized exact `时间` as time. It retains
+original source keys and text; longer headings describing remaining time do not
+become clocks. Related synthetic regressions also cover:
+
+- Encoding markers and surrounding whitespace on separate Date/Time headings.
+- Numeric YYYYMMDD calendar dates paired with fractional clock text.
+- Malformed compact-date cells, including short numbers that pandas can
+  otherwise interpret as different valid calendar dates.
+- Sparse numeric clocks with an explicit unit and a nonzero starting coordinate.
+- Known simulator time headings that must retain their existing minute unit.
+- Explicit original column key `0`, stable duplicate ordering and original rows.
+
+`ingest_table` reprojects a retained source table without rereading its file. It
+records automatic, explicit-column or sample selection. Ordinary Open reviews
+only new automatic sample fallbacks: choose the recorded clock and unit, or
+explicitly Keep sample numbers. Choices are collected before a background worker
+builds the complete staged result; cancellation leaves the live workspace
+unchanged. Recognized clocks, TDMS, deliberate sample imports and workspace
+restoration retain their existing paths. No sampling frequency is guessed.
+
+### Source and packaged regression coverage
+
+The shared workbench smoke now runs four synthetic formats:
+
+1. BOM-prefixed combined datetime.
+2. Padded/BOM separate Date and Time.
+3. Numeric YYYYMMDD with clock text.
+4. Exact `时间`, including duplicate times, unequal fractional intervals and a gap.
+
+Each format runs the real Open handler, Save, Restore in a new window with
+separate empty settings, and another fresh Open. Original source bytes/text,
+minute coordinates and plot labels are checked. Each fixture has six rows and
+two signals. The first three span 0.50075 seconds; the Chinese fixture spans
+120.201123 seconds. These are deliberately synthetic values, not statistics
+published from a private recording.
+
+Focused validation passed all 16 CSV parser tests and all 12 coordinate-review
+GUI tests. The complete Linux source suite passed **640 tests in 488.043 seconds:
+635 passed, five native-Windows-only skips, no failures or expected failures**.
+The complete source application self-test also passed.
+
+### Published 2.5.1 diagnostic
+
+The unchanged published standalone EXE was independently downloaded and checked:
+155,398,884 bytes, SHA-256
+`1bf61dacd1fdd270d39f29f362a03a0d315ba29e17341f01e99200d26615007d`.
+The updater references the same asset. Its extracted importer/workbench bytecode
+matches the original 2.5.1 source after excluding build-path metadata.
+
+[Native diagnostic run 47046157463](https://github.com/swarajsuman321-dev/Analizer/actions/runs/47046157463)
+passed a separate synthetic English-heading fixture through actual Windows
+file dialogs, save/restore and fresh reopen with isolated settings. That fixture
+has six rows, two signals and a 0.5005-second span. It did not cover the Chinese
+heading and is not a complete 2.5.0-to-2.5.1 updater transaction. See
+`docs/validation/csv-fresh-download-2026-12-03.json`.
+
+### Native build investigation and final result
+
+The first native run
+[47048458019](https://github.com/swarajsuman321-dev/Analizer/actions/runs/47048458019)
+passed the new import regressions but exited with Windows access violation
+3221225477 before packaging. The fault-enabled
+[rerun 47049321585](https://github.com/swarajsuman321-dev/Analizer/actions/runs/47049321585)
+located the crash in `ThemeController.apply` at global stylesheet application
+while constructing the next window in test setup.
+
+A bounded investigation found standalone coordinate dialogs pending deferred
+deletion in the manual test event loop. Their teardown now drains DeferredDelete
+and asserts that no coordinate dialog survives. The 12 coordinate tests and the
+two adjacent desktop-restore tests pass together. No speculative product
+stylesheet or lifetime change was made.
+
+The cleanup-only
+[Windows run 47049980718](https://github.com/swarajsuman321-dev/Analizer/actions/runs/47049980718)
+completed successfully:
+
+- **640 native tests in 499.379 seconds: 639 passed, one skipped, zero expected
+  failures.**
+- Fresh folder-based and standalone EXE builds, plus standalone restart smoke,
+  each verified all four clock formats and source preservation.
+- **7 installer lifecycle checks passed.**
+- **53/53 packaged recording checks passed in each of the standalone EXE,
+  standalone folder and installed editions**, with zero runner/callback errors.
+- **13 actual application update/workspace-recovery checks passed.**
+- Five manual platform checks remain explicitly unrun in the evidence;
+  automated results do not replace physical mixed-monitor/accessibility or
+  prolonged-workload checks.
+
+The unchanged native report is preserved in
+`docs/validation/build-v2.5.2-csv-import.json`. Its source commit
+`7aac0a44535f5ed098496caf81bd812a7d6e19d3` is GitHub's PR merge checkout. GitHub's
+Git API confirms that it and tested branch head
+`c219b4cb200fbe4f168f5018a746ba0dd83d01c3` have the identical tree
+`9c217e67dd4d0c20faf03c9e05c3651c9b0bd8d2`.
+
+Downloaded artifact `15694653296` (444,475,848 bytes) matches its GitHub SHA-256
+`92e140cc4326f905699d3200a772835174c9bf4d04086484bd53c8b6d2ef9d7c`.
+The extracted standalone EXE matches the exact tested binary in native evidence:
+155,407,847 bytes, SHA-256
+`1a449e4ce34c3c90f9a3c485b1165344085b4cd690c7d45b3fa276ba4e0710e5`.
+The artifact expires on 2 January 2027 under GitHub's 30-day build retention.
+
+### Continuation
+
+Review PR #3 and use the existing gated main-branch workflow if publishing the
+patch release. The final evidence checkpoint updates documentation and changes
+regression fixture calendar origins and spans to independently chosen synthetic data.
+All 16 CSV parser tests passed again after that fixture-only change. Application
+code is unchanged from the validated build. The checkpoint's CI-skip marker must
+not be copied into a release/squash commit. This delivery does not claim a public
+2.5.2 release or main merge.
+
+Do not silently rewrite restored sample coordinates: deliberate sample imports
+and failed legacy clock detection cannot be distinguished in old workspaces.
+For manual coordinate selection, the existing Tools → Data → Import with
+coordinate settings route remains available. Choose the recorded source column
+and its actual unit; timestamp text can use Auto.
+
 ## Current status: 2.5.1 published; corporate export delivery validated
 
 The new cloud workspace is connected. The user explicitly requested publication
@@ -51,13 +207,13 @@ with independently moving X views and A/B cursors. Work is on
 
 - Exact-file reproduction confirmed the ordinary CSV reader retains an invisible
   UTF-8 BOM before the datetime heading. The released clock-name matcher misses
-  that heading, so all 8 signals incorrectly use sample coordinates 0–1393.
+  that heading, so affected signals incorrectly use sample coordinates.
 - The CSV clock-heading matcher now ignores the BOM and surrounding whitespace
   while retaining original source keys and text. The user confirmed other files
   already import correctly, so the fix retains the existing clock-selection and
   parsing rules rather than extending them to new heading/value heuristics.
-  The supplied file now imports all 1,394 timestamps and 8 signals on a minute
-  axis over 139.599 seconds, preserving milliseconds and original source text.
+  Corrected imports use the recorded timestamps on a minute axis, preserving
+  milliseconds and original source text.
 - Same-recording sample graphs now share X ranges, A/B positions, hover/readout
   and fit bounds. Real horizontal drags from either pane move its aligned group
   with the general time lock off; unrelated sample recordings and frequency
@@ -67,12 +223,12 @@ with independently moving X views and A/B cursors. Work is on
   errors**. All 102 focused checks passed, and the source workbench self-test
   passed. Exact-file GUI acceptance passed all nine checks with zero callback
   errors, including real horizontal drags from either graph, shared A/B, all
-  eight readout rows and unchanged source arrays/table/file. Private CSV data
+  readout rows and unchanged source arrays/table/file. Private CSV data
   stays outside Git; the BOM fixture uses synthetic timestamps and values.
 - A compatible CSV copy removes only the three-byte BOM and preserves every
-  subsequent byte. It was verified using the released 2.5.0 importer: 1,394
-  timestamps and 8 signals load as minutes over 139.599 seconds. The private copy
-  is in the workspace output directory, not Git. Reopen it as a new recording;
+  subsequent byte. It was verified using the released 2.5.0 importer with minute
+  coordinates. The private copy is in the workspace output directory, not Git.
+  Reopen it as a new recording;
   restoring an old sample-indexed workspace does not reimport its clock.
 - Local evidence is retained in
   `docs/validation/csv-clock-aligned-panning-local.json`. Native Windows validation
@@ -214,7 +370,7 @@ context, not verified current behavior.
 
 - Baseline: 578 tests ran, 573 passed, 5 skipped; source workbench self-test passed.
 - Timestamp fix completed: direct and engineering imports unwrap complete Excel text literals without evaluating formulas or changing source tables. Direct datetime imports now reuse the engineering clock parser, including midnight rollover.
-- Validation: four new timestamp regressions passed; all seven existing minute-coordinate tests passed. Original user CSV is unavailable; fixtures reproduce the exact wrapper format and 8.85127-minute span from the handoff.
+- Validation: four new timestamp regressions passed; all seven existing minute-coordinate tests passed. Original user CSV is unavailable; synthetic fixtures cover the reported timestamp wrapper format.
 - Cursor-free report defaults completed across analysis PDF/PNG/SVG, comparison PDF and engineering PDF renderers. Report Details has an opt-in checkbox for cursor lines and lock markers; saved report metadata retains it. Cursor times, values, statistics and original screen state are preserved.
 - Validation: three new export tests passed (including actual rendered artists, retained evidence and preference edits); existing report-details tests passed.
 - Final checkpoint validation on the implementation in `f42c205`: full unittest discovery ran 585 tests in 261.364 seconds, 580 passed and 5 skipped, with no failures or errors. The source workbench self-test returned `ok: true`, exercising imports, FFT, workspace save/restore and report exports. The new version remains unreleased; native Windows validation has not been run for these changes.
@@ -374,7 +530,7 @@ stage-sequence matching are not claimed complete by this regression-focused buil
 The original newly supplied CSV/video from the prior account remain unavailable;
 its exact CSV wrapper is covered with synthetic regressions.
 
-Historical baseline cursor reproducer (fixed): create vertical splits with minute-based channels
+Historical synthetic baseline cursor reproducer (fixed): create vertical splits with minute-based channels
 covering 0–10 and 0–3, bind one to each pane, then set the long pane's A/B to 8/9.
 After Qt events, both panes read 3/3. Pane-local normalization and range callbacks
 must not overwrite the shared pair; the short channel should read Unknown at 8/9.

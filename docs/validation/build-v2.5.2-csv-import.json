@@ -1,0 +1,520 @@
+{
+  "schema": 1,
+  "version": "2.5.2",
+  "build_date": "2026-12-03",
+  "source_commit": "7aac0a44535f5ed098496caf81bd812a7d6e19d3",
+  "assembled_at_utc": "2026-12-03T07:06:48.989730+00:00",
+  "assembly_platform": "win32",
+  "native_gate_reports_passed": true,
+  "workflow_completion": "Not asserted: this evidence is assembled after verification gates and before release publication.",
+  "ci": {
+    "GITHUB_REPOSITORY": "swarajsuman321-dev/Analizer",
+    "GITHUB_REF": "refs/pull/3/merge",
+    "GITHUB_RUN_ID": "47049980718",
+    "GITHUB_RUN_ATTEMPT": "1",
+    "GITHUB_WORKFLOW": "Build Windows application",
+    "GITHUB_JOB": "windows-exe",
+    "RUNNER_OS": "Windows",
+    "RUNNER_ARCH": "X64",
+    "workflow_url": "https://github.com/swarajsuman321-dev/Analizer/actions/runs/47049980718"
+  },
+  "native_unit_tests": {
+    "status": "passed",
+    "tests_run": 640,
+    "skipped": 1,
+    "expected_failures": 0,
+    "duration_seconds": 499.379,
+    "terminal_summary": "Ran 640 tests in 499.379s\nOK (skipped=1)",
+    "source_log": "build.log",
+    "source_bytes": 147525,
+    "source_sha256": "a2909806dbd5f20f27d6cb7bf6ffd1ea189aee0d0d7023a27630f969e0779660"
+  },
+  "artifacts": {
+    "standalone-onefile": {
+      "filename": "ApplianceSignalStudio.exe",
+      "bytes": 155407847,
+      "sha256": "1a449e4ce34c3c90f9a3c485b1165344085b4cd690c7d45b3fa276ba4e0710e5"
+    },
+    "standalone-folder": {
+      "filename": "ApplianceSignalStudio_Portable.zip",
+      "bytes": 156251575,
+      "sha256": "1b9f49b773005b4ad609db910dbffa1bf088af8f7243e6d4b5428549cc6285fc"
+    },
+    "installed-setup": {
+      "filename": "ApplianceSignalStudio-Setup-2.5.2.exe",
+      "bytes": 135346797,
+      "sha256": "f96ec290d0cd6f98aca170cdc6a63b7bca2909d19ba5331f04375f99187cc188"
+    }
+  },
+  "native_gate_reports": {
+    "onedir_smoke_report.json": {
+      "bytes": 2180,
+      "sha256": "cad5c5ae4c564a96f343e001f9da91b2ac2b934556bd906db6c09bbf81c776fc",
+      "report": {
+        "ok": true,
+        "version": "2.5.2",
+        "modern": {
+          "qt_gui_checked": true,
+          "channels": 2,
+          "csv_timing": {
+            "fresh_open": true,
+            "workspace_restore": true,
+            "fresh_open_after_restore": true,
+            "rows_per_recording": 6,
+            "channels_per_recording": 2,
+            "span_seconds": 0.50075,
+            "source_preserved": true,
+            "formats": [
+              "bom_datetime",
+              "bom_split_datetime",
+              "numeric_calendar_clock",
+              "bom_chinese_time"
+            ],
+            "format_spans_seconds": {
+              "bom_datetime": 0.50075,
+              "bom_split_datetime": 0.50075,
+              "numeric_calendar_clock": 0.50075,
+              "bom_chinese_time": 120.201123
+            }
+          },
+          "checks": [
+            "Qt startup",
+            "fresh BOM CSV timestamps and recovery timing",
+            "application and window icons",
+            "bundled version manual",
+            "separate About and User Manual windows",
+            "single header navigation and fixed hover readout",
+            "per-file channel controls",
+            "Windows product/version identity",
+            "TDMS reader and units",
+            "TDMS parameter review and saved template",
+            "whole recording removal",
+            "mouse XY hover",
+            "synthetic channel data",
+            "FFT coordinate separation",
+            "portable workspace",
+            "SVG presentation",
+            "PDF/PNG reports",
+            "interval Excel/CSV",
+            "presets",
+            "normalized tracks",
+            "extension hooks and Qt plot",
+            "full workbook",
+            "image-reference calibration",
+            "bundled appliance profiles",
+            "engineering KPI energy",
+            "engineering PDF and nine-sheet workbook"
+          ]
+        },
+        "frozen": true,
+        "python": "3.12.10",
+        "pandas": "2.2.3",
+        "numpy": "2.3.5",
+        "matplotlib": "3.10.8",
+        "openpyxl": "3.1.5",
+        "xlrd": "2.0.1",
+        "checks": [
+          "icons",
+          "ZIP/CSV import",
+          "original pressure numbers with Pa labels",
+          "actual remaining time",
+          "RPM feedback",
+          "first drum / first power-rise synchronization",
+          "128 heater ON time",
+          "difference colours",
+          "heater watts/ON-OFF cursor",
+          "plot rendering",
+          "Excel export/readback"
+        ]
+      }
+    },
+    "onefile_smoke_report.json": {
+      "bytes": 2180,
+      "sha256": "cad5c5ae4c564a96f343e001f9da91b2ac2b934556bd906db6c09bbf81c776fc",
+      "report": {
+        "ok": true,
+        "version": "2.5.2",
+        "modern": {
+          "qt_gui_checked": true,
+          "channels": 2,
+          "csv_timing": {
+            "fresh_open": true,
+            "workspace_restore": true,
+            "fresh_open_after_restore": true,
+            "rows_per_recording": 6,
+            "channels_per_recording": 2,
+            "span_seconds": 0.50075,
+            "source_preserved": true,
+            "formats": [
+              "bom_datetime",
+              "bom_split_datetime",
+              "numeric_calendar_clock",
+              "bom_chinese_time"
+            ],
+            "format_spans_seconds": {
+              "bom_datetime": 0.50075,
+              "bom_split_datetime": 0.50075,
+              "numeric_calendar_clock": 0.50075,
+              "bom_chinese_time": 120.201123
+            }
+          },
+          "checks": [
+            "Qt startup",
+            "fresh BOM CSV timestamps and recovery timing",
+            "application and window icons",
+            "bundled version manual",
+            "separate About and User Manual windows",
+            "single header navigation and fixed hover readout",
+            "per-file channel controls",
+            "Windows product/version identity",
+            "TDMS reader and units",
+            "TDMS parameter review and saved template",
+            "whole recording removal",
+            "mouse XY hover",
+            "synthetic channel data",
+            "FFT coordinate separation",
+            "portable workspace",
+            "SVG presentation",
+            "PDF/PNG reports",
+            "interval Excel/CSV",
+            "presets",
+            "normalized tracks",
+            "extension hooks and Qt plot",
+            "full workbook",
+            "image-reference calibration",
+            "bundled appliance profiles",
+            "engineering KPI energy",
+            "engineering PDF and nine-sheet workbook"
+          ]
+        },
+        "frozen": true,
+        "python": "3.12.10",
+        "pandas": "2.2.3",
+        "numpy": "2.3.5",
+        "matplotlib": "3.10.8",
+        "openpyxl": "3.1.5",
+        "xlrd": "2.0.1",
+        "checks": [
+          "icons",
+          "ZIP/CSV import",
+          "original pressure numbers with Pa labels",
+          "actual remaining time",
+          "RPM feedback",
+          "first drum / first power-rise synchronization",
+          "128 heater ON time",
+          "difference colours",
+          "heater watts/ON-OFF cursor",
+          "plot rendering",
+          "Excel export/readback"
+        ]
+      }
+    },
+    "onefile_restart_smoke_report.json": {
+      "bytes": 2180,
+      "sha256": "cad5c5ae4c564a96f343e001f9da91b2ac2b934556bd906db6c09bbf81c776fc",
+      "report": {
+        "ok": true,
+        "version": "2.5.2",
+        "modern": {
+          "qt_gui_checked": true,
+          "channels": 2,
+          "csv_timing": {
+            "fresh_open": true,
+            "workspace_restore": true,
+            "fresh_open_after_restore": true,
+            "rows_per_recording": 6,
+            "channels_per_recording": 2,
+            "span_seconds": 0.50075,
+            "source_preserved": true,
+            "formats": [
+              "bom_datetime",
+              "bom_split_datetime",
+              "numeric_calendar_clock",
+              "bom_chinese_time"
+            ],
+            "format_spans_seconds": {
+              "bom_datetime": 0.50075,
+              "bom_split_datetime": 0.50075,
+              "numeric_calendar_clock": 0.50075,
+              "bom_chinese_time": 120.201123
+            }
+          },
+          "checks": [
+            "Qt startup",
+            "fresh BOM CSV timestamps and recovery timing",
+            "application and window icons",
+            "bundled version manual",
+            "separate About and User Manual windows",
+            "single header navigation and fixed hover readout",
+            "per-file channel controls",
+            "Windows product/version identity",
+            "TDMS reader and units",
+            "TDMS parameter review and saved template",
+            "whole recording removal",
+            "mouse XY hover",
+            "synthetic channel data",
+            "FFT coordinate separation",
+            "portable workspace",
+            "SVG presentation",
+            "PDF/PNG reports",
+            "interval Excel/CSV",
+            "presets",
+            "normalized tracks",
+            "extension hooks and Qt plot",
+            "full workbook",
+            "image-reference calibration",
+            "bundled appliance profiles",
+            "engineering KPI energy",
+            "engineering PDF and nine-sheet workbook"
+          ]
+        },
+        "frozen": true,
+        "python": "3.12.10",
+        "pandas": "2.2.3",
+        "numpy": "2.3.5",
+        "matplotlib": "3.10.8",
+        "openpyxl": "3.1.5",
+        "xlrd": "2.0.1",
+        "checks": [
+          "icons",
+          "ZIP/CSV import",
+          "original pressure numbers with Pa labels",
+          "actual remaining time",
+          "RPM feedback",
+          "first drum / first power-rise synchronization",
+          "128 heater ON time",
+          "difference colours",
+          "heater watts/ON-OFF cursor",
+          "plot rendering",
+          "Excel export/readback"
+        ]
+      }
+    },
+    "installer_smoke_report.json": {
+      "bytes": 852,
+      "sha256": "685434014c4a7973570167f0a4041df8f73d2de430788c7210b73ec5e0f6af70",
+      "report": {
+        "ok": true,
+        "version": "2.5.2",
+        "platform": "native Windows x64 CI",
+        "checks": [
+          "fresh per-user install, runtime imports, user-only registration and Unicode path",
+          "running-app mutex prevents concurrent installation",
+          "same-version repair",
+          "uninstall removes app files and retains user settings, reports and unowned file",
+          "upgrade from real v2.3.1 runtime preserves settings and previous runtime",
+          "failed-runtime upgrade blocked before changes; current version remains runnable",
+          "uninstall after upgrade"
+        ],
+        "limitations": [
+          "Runner account is privileged; per-user mode is verified via registry scope, not a separate standard-user login.",
+          "Not a clean VM without Python or antivirus certification.",
+          "Installer is unsigned; no publisher signing identity was supplied."
+        ]
+      }
+    },
+    "packaged_workflows_smoke_report.json": {
+      "bytes": 1203,
+      "sha256": "238e5121a5a079cd7f7729b149e11f2ad512d52c2bf85a53c506269a4eef6374",
+      "report": {
+        "version": "2.5.2",
+        "ok": true,
+        "editions": {
+          "standalone-onefile": {
+            "checks": 53,
+            "passed": 53,
+            "unmet": 0,
+            "unrun": 0,
+            "runner_errors": 0,
+            "application_callback_errors": 0,
+            "expected_safety_rejections": 7,
+            "manual_unrun": 5
+          },
+          "standalone-folder": {
+            "checks": 53,
+            "passed": 53,
+            "unmet": 0,
+            "unrun": 0,
+            "runner_errors": 0,
+            "application_callback_errors": 0,
+            "expected_safety_rejections": 7,
+            "manual_unrun": 5
+          },
+          "installed": {
+            "checks": 53,
+            "passed": 53,
+            "unmet": 0,
+            "unrun": 0,
+            "runner_errors": 0,
+            "application_callback_errors": 0,
+            "expected_safety_rejections": 7,
+            "manual_unrun": 5
+          }
+        },
+        "manual_checks_unrun": [
+          "Physical wheel, box selection and keyboard navigation in every zoom mode",
+          "Windows 100%, 125%, 150% and 200% display scaling",
+          "Moving between monitors with different scaling and graphics drivers",
+          "Keyboard-only task completion and screen-reader announcements",
+          "Long-running acquisition-sized workloads and antivirus policy interaction"
+        ]
+      }
+    },
+    "application_updates_smoke_report.json": {
+      "bytes": 6110,
+      "sha256": "e194ddc59cdbc53b06a71617a5cb7ef02c5929124aa9ab307116ed1065473465",
+      "report": {
+        "ok": true,
+        "version": "2.5.2",
+        "previous_version": "2.4.2",
+        "platform": "native Windows actual GUI",
+        "checks": [
+          "real first-install Setup positive control: the native process-family detector rejects its visible welcome wizard; no page advanced or runtime installed",
+          "portable: actual frozen updater waits for workbench child and owning onefile bootloader",
+          "portable-zip: actual frozen updater waits for workbench only, excluding unrelated Python launcher",
+          "portable success: actual previous GUI, production transaction, new GUI/version/workspace acknowledgement",
+          "portable restore-failure: actual previous GUI, production transaction, failure detected; retained prior GUI and valid independent recovery",
+          "portable-zip success: actual previous GUI, production transaction, new GUI/version/workspace acknowledgement",
+          "portable-zip restore-failure: actual previous GUI, production transaction, failure detected; retained prior GUI and valid independent recovery",
+          "installer success: actual previous GUI, production transaction, new GUI/version/workspace acknowledgement",
+          "installer restore-failure: actual previous GUI, production transaction, failure detected; retained prior GUI and valid independent recovery",
+          "portable-zip locked-runtime: actual previous GUI, production transaction, failure detected; retained prior GUI and valid independent recovery",
+          "portable-zip staging-tamper: actual previous GUI, production transaction, failure detected; retained prior GUI and valid independent recovery",
+          "installer health-failure: actual previous GUI, production transaction, failure detected; retained prior GUI and valid independent recovery",
+          "all cross-edition update conversions rejected; original sources/settings/templates/folder history/reports and sibling runtime unchanged"
+        ],
+        "update_window_observation": {
+          "method": "Toolhelp process ancestry, exact executable images, physical on-monitor frames and DWM-uncloaked top-level windows",
+          "poll_ms": 25,
+          "positive_control": {
+            "poll_ms": 25.0,
+            "samples": 13,
+            "family_image_names": [
+              "ApplianceSignalStudio-Setup-2.5.2.exe",
+              "ApplianceSignalStudio-Setup-2.5.2.tmp"
+            ],
+            "exact_image_identity_checked": true,
+            "physical_screen_intersection_and_uncloaked_checked": true,
+            "unexpected_visible_windows": [
+              {
+                "image_name": "ApplianceSignalStudio-Setup-2.5.2.tmp",
+                "class": "TWizardForm",
+                "geometry": {
+                  "bounds": [
+                    213,
+                    124,
+                    811,
+                    588
+                  ],
+                  "screen_intersections": [
+                    [
+                      213,
+                      124,
+                      811,
+                      588
+                    ]
+                  ],
+                  "cloaked": false
+                }
+              }
+            ],
+            "errors": [],
+            "setup_image_name": "ApplianceSignalStudio-Setup-2.5.2.exe",
+            "setup_process_observed": true,
+            "mode": "actual first-install Setup; no silent flags or page advances",
+            "manual_first_install_wizard_visible": true,
+            "hidden_policy_rejected_positive_control": true
+          },
+          "installed_cases": [
+            {
+              "poll_ms": 25.0,
+              "samples": 1350,
+              "family_image_names": [
+                "powershell.exe",
+                "conhost.exe",
+                "ApplianceSignalStudio-Setup-2.5.2.exe",
+                "ApplianceSignalStudio-Setup-2.5.2.tmp",
+                "ApplianceSignalStudio.exe"
+              ],
+              "exact_image_identity_checked": true,
+              "physical_screen_intersection_and_uncloaked_checked": true,
+              "unexpected_visible_windows": [],
+              "errors": [],
+              "case": "success",
+              "setup_image_name": "ApplianceSignalStudio-Setup-2.5.2.exe",
+              "setup_process_observed": true
+            },
+            {
+              "poll_ms": 25.0,
+              "samples": 1172,
+              "family_image_names": [
+                "powershell.exe",
+                "conhost.exe",
+                "ApplianceSignalStudio-Setup-2.5.2.exe",
+                "ApplianceSignalStudio-Setup-2.5.2.tmp",
+                "ApplianceSignalStudio.exe",
+                "taskkill.exe"
+              ],
+              "exact_image_identity_checked": true,
+              "physical_screen_intersection_and_uncloaked_checked": true,
+              "unexpected_visible_windows": [],
+              "errors": [],
+              "case": "restore-failure",
+              "setup_image_name": "ApplianceSignalStudio-Setup-2.5.2.exe",
+              "setup_process_observed": true
+            },
+            {
+              "poll_ms": 25.0,
+              "samples": 58,
+              "family_image_names": [
+                "powershell.exe",
+                "conhost.exe",
+                "ci-update-health-failure.exe",
+                "ci-update-health-failure.tmp",
+                "ApplianceSignalStudio.exe"
+              ],
+              "exact_image_identity_checked": true,
+              "physical_screen_intersection_and_uncloaked_checked": true,
+              "unexpected_visible_windows": [],
+              "errors": [],
+              "case": "health-failure",
+              "setup_image_name": "ci-update-health-failure.exe",
+              "setup_process_observed": true
+            }
+          ]
+        },
+        "limitations": [
+          "Harness invokes the current production updater against actual pinned v2.4.2 GUIs; it does not click the previous binary's update UI.",
+          "The pinned v2.4.2 updater already uses quiet Setup. This harness invokes the current launcher directly rather than clicking that prior binary's update UI.",
+          "Visible windows are sampled every 25 ms; this does not certify the absence of every shorter transient flash or OS security prompt.",
+          "The previous runtime supports acknowledgements, but fallback uses ordinary --restore; its exact-version GUI survival and independent recovery snapshot load are checked separately.",
+          "Installed late-failure fallback restarts previous runtime; full registration/shortcut rollback requires rerunning previous official Setup.",
+          "Manual wheel/keyboard/DPI/multi-monitor and external corporate networks remain separate checks."
+        ]
+      }
+    }
+  },
+  "manual_checks_unrun": [
+    "Physical wheel, box selection and keyboard navigation in every zoom mode",
+    "Windows 100%, 125%, 150% and 200% display scaling",
+    "Moving between monitors with different scaling and graphics drivers",
+    "Keyboard-only task completion and screen-reader announcements",
+    "Long-running acquisition-sized workloads and antivirus policy interaction"
+  ],
+  "limitations": [
+    "Physical wheel, box selection and keyboard navigation in every zoom mode",
+    "Windows 100%, 125%, 150% and 200% display scaling",
+    "Moving between monitors with different scaling and graphics drivers",
+    "Keyboard-only task completion and screen-reader announcements",
+    "Long-running acquisition-sized workloads and antivirus policy interaction",
+    "Runner account is privileged; per-user mode is verified via registry scope, not a separate standard-user login.",
+    "Not a clean VM without Python or antivirus certification.",
+    "Installer is unsigned; no publisher signing identity was supplied.",
+    "Harness invokes the current production updater against actual pinned v2.4.2 GUIs; it does not click the previous binary's update UI.",
+    "The pinned v2.4.2 updater already uses quiet Setup. This harness invokes the current launcher directly rather than clicking that prior binary's update UI.",
+    "Visible windows are sampled every 25 ms; this does not certify the absence of every shorter transient flash or OS security prompt.",
+    "The previous runtime supports acknowledgements, but fallback uses ordinary --restore; its exact-version GUI survival and independent recovery snapshot load are checked separately.",
+    "Installed late-failure fallback restarts previous runtime; full registration/shortcut rollback requires rerunning previous official Setup.",
+    "Manual wheel/keyboard/DPI/multi-monitor and external corporate networks remain separate checks."
+  ]
+}
