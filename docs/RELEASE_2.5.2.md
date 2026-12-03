@@ -6,6 +6,11 @@ record does not yet certify published 2.5.2 downloads or updated public feeds.
 The final release source, workflow result and public artifact verification must
 be recorded after the release workflow completes.
 
+PR #3 has been merged to main as
+`aab064ad337fdfe9fe4bd8fd34a3ee95f314cbc9`.
+[Final Windows run 47067501117](https://github.com/swarajsuman321-dev/Analizer/actions/runs/47067501117)
+is in progress; its outcome and public downloads have not yet been verified.
+
 Installed Setup, standalone EXE and portable ZIP use the same application
 implementation. This patch corrects additional fresh-import clock detection
 cases and adds an explicit coordinate choice when ordinary Open would otherwise

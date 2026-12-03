@@ -7,8 +7,11 @@ Current release branch: `release/2.5.1`; recovered development branch:
 ## 3 December 2026: 2.5.2 publication authorized
 
 The user explicitly requested release of the corrected version after receiving
-the verified development build. Release preparation will merge PR #3 with a
-normal release commit message and run the existing main-branch Windows gates.
+the verified development build. PR #3 was squash-merged to main as
+`aab064ad337fdfe9fe4bd8fd34a3ee95f314cbc9` with a normal release commit message.
+[Release run 47067501117](https://github.com/swarajsuman321-dev/Analizer/actions/runs/47067501117)
+started the existing main-branch Windows gates. Initial update/interaction checks
+passed; the full native test/build stage is running at this checkpoint.
 Application code remains the validated 2.5.2 implementation. Current test
 fixtures use independently chosen synthetic dates and spans.
 
