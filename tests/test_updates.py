@@ -50,7 +50,7 @@ class UpdateTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             root=Path(directory);target=root/"User's app.exe";download=root/'download.exe';recovery=root/'my work.json'
             target.write_bytes(b'old');download.write_bytes(b'new');recovery=workspace(root/'snapshot')
-            with patch('app_updates.sys.platform','win32'),patch('app_updates.sys.frozen',True,create=True),patch('app_updates.sys.executable',str(target)),patch('app_update_transaction._windows_process_image',return_value=None),patch('app_updates.subprocess.CREATE_NO_WINDOW',0,create=True),patch('app_updates.subprocess.Popen') as launch:
+            with patch('app_updates.sys.platform','win32'),patch('app_updates.sys.frozen',True,create=True),patch('app_updates.sys.executable',str(target)),patch('app_update_transaction._windows_process_image',return_value=None),patch('app_updates.subprocess.CREATE_NO_WINDOW',0,create=True),patch('app_updates.subprocess.Popen') as launch,patch('app_update_launcher._wait_for_helper_ready'):
                 launch_installer(download,recovery,root,hashlib.sha256(b'new').hexdigest(),manifest=manifest(b'new'))
                 args=launch.call_args.args[0];self.assertEqual(args[0],'powershell.exe');self.assertNotIn('shell',launch.call_args.kwargs)
                 self.assertEqual(launch.call_args.kwargs['env']['PYINSTALLER_RESET_ENVIRONMENT'],'1')
@@ -70,7 +70,7 @@ class UpdateTests(unittest.TestCase):
             recovery=workspace(root/'snapshot')
             for fail in (False,True):
                 target.write_bytes(b'old');download.write_bytes(b'new');restart.unlink(missing_ok=True)
-                with patch('app_updates.sys.frozen',True,create=True),patch('app_updates.sys.executable',str(target)),patch('app_updates.subprocess.Popen'):
+                with patch('app_updates.sys.frozen',True,create=True),patch('app_updates.sys.executable',str(target)),patch('app_updates.subprocess.Popen'),patch('app_update_launcher._wait_for_helper_ready'):
                     transaction=launch_installer(download,recovery,root,hashlib.sha256(b'new').hexdigest(),manifest=manifest(b'new'))
                 wrapper=root/'exercise.ps1'
                 wrapper.write_text(native_restart_stub(restart,fail=fail)+". "+ps_quote(transaction['script']),encoding='utf-8-sig')

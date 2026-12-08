@@ -14,6 +14,45 @@ Keep published version manuals unchanged.
 
 The Analysis and Comparison workspaces keep separate plots and selections. Source tables and derived channels remain distinguishable. Loading, alignment and processing show their completion/error in the status bar. Wait for the current processing task before starting a conflicting edit.
 
+## Managed application data and temporary files | 2.5.3
+
+The managed folder package must be extracted completely and approved by your IT
+administrator for execution. Keep **ApplianceSignalStudio.exe**, **_internal**,
+and **managed-deployment.json** together. Python loads from **_internal**; the
+application does not relocate its runtime into a temporary data directory.
+
+On startup the app creates **AnalyzerData** beside its executable, containing
+**Temp** for temporary analysis files, **cache** for plotting caches, **settings**
+for templates/preferences, **output** for reports/workspaces, and **logs** for
+startup diagnostics. Normal temporary data is cleaned by its owning operation;
+saved settings, reports and workspaces are retained. Atomic saves may create a
+short-lived part file beside the destination so a failed export cannot replace
+the previously saved file.
+
+If that data folder cannot be written, the app explains the error and offers
+**Choose Analyzer data folder**. Select a dedicated location allowed by your
+organization. You may also start with **--choose-data-dir**, or have IT add
+**--data-dir** followed by a quoted absolute path to your shortcut. Without that
+shortcut option, later launches again try AnalyzerData beside the EXE. Selecting
+the same custom folder reuses its settings. No pointer is written to the Windows
+profile merely to remember the selection. Cancel exits without launching the
+workbench. A missing or disconnected selected root produces an error instead of
+silently selecting a different drive.
+
+**About / Updates** shows the actual runtime/data/Temp locations and provides
+**Copy location details** for support. In managed mode, IT deploys updates and
+executable plugins are disabled. The app does not change security policies,
+PowerShell execution policy, system TEMP/TMP or DLL search locations. The data
+folder is not an approved executable location merely because it is writable.
+IT should retain control of the EXE and its dependency folder and grant write
+access only to the dedicated data location if necessary.
+
+This controls application-managed data, not every activity performed by Windows
+or native dependencies. Windows system DLLs, logs and services may still use C:.
+A Python DLL blocked by application control cannot be repaired by an in-app
+folder chooser: Windows must approve loading the runtime before application UI
+can appear. An alternate drive is not an assurance of permission.
+
 ## View menu and panel layout | 2.1.0
 
 {{DEFAULT_VIEW}}

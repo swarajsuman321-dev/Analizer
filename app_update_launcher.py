@@ -13,6 +13,7 @@ import stat
 import subprocess
 import sys
 import tempfile
+import time
 import zipfile
 
 from app_update_transaction import atomic_json, create_request, file_hash
@@ -23,6 +24,8 @@ MAX_ENTRIES = 30000
 
 def stage_folder(archive, parent, expected_hash):
     """Extract only a bounded, complete runtime; reject Windows path aliases."""
+    from app_updates import require_user_updates
+    require_user_updates()
     from app_operation_context import checkpoint
     archive, parent = Path(archive), Path(parent)
     checkpoint('Verifying the complete standalone runtime')
@@ -143,14 +146,55 @@ function Start-AndConfirm {{
     }}
     throw 'Timed out waiting for the updated application to restore the recovery workspace'
 }}
+$helperReady = {q(Path(directory)/'helper-ready.json')}
+@{{token=$request.token;pid=$PID}} | ConvertTo-Json | Set-Content -LiteralPath $helperReady -Encoding UTF8
 Wait-Process -Id @({wait_pids}) -ErrorAction SilentlyContinue
 '''
+
+
+def _wait_for_helper_ready(process, ready_path, token, timeout=10):
+    """Confirm the helper was permitted to run before the current app closes.
+
+    The helper is still waiting for this application at this point, so a
+    rejected or timed-out launch can be stopped without replacing any runtime.
+    """
+    from app_operation_context import checkpoint
+    ready_path=Path(ready_path);deadline=time.monotonic()+timeout
+    try:
+        while True:
+            checkpoint('Waiting for the approved update helper')
+            code=process.poll()
+            if code is not None:
+                raise PermissionError(
+                    'The update helper was blocked or exited before starting '
+                    f'(exit code {code}). The current app remains open. Ask IT '
+                    'to review script permissions. Details: '+str(ready_path.parent/'helper-startup.log'))
+            try:
+                with ready_path.open('rb') as stream:encoded=stream.read(16*1024+1)
+                ready=json.loads(encoded.decode('utf-8-sig')) if len(encoded)<=16*1024 else None
+                if (isinstance(ready,dict) and ready.get('token')==token
+                        and type(ready.get('pid')) is int and ready['pid']==process.pid):
+                    return
+            except (OSError,ValueError,UnicodeError):
+                pass
+            if time.monotonic()>=deadline:
+                raise TimeoutError('The update helper did not confirm startup. The current app remains open. '
+                                   'Ask IT to review the approved update method.')
+            time.sleep(.05)
+    except BaseException:
+        if process.poll() is None:
+            process.terminate()
+            try:process.wait(timeout=5)
+            except subprocess.TimeoutExpired:
+                process.kill();process.wait(timeout=5)
+        raise
 
 
 def launch_transaction(download, recovery, directory, manifest, *, parent_pid=None):
     from app_installation import installed_root
     from app_operation_context import checkpoint, mark_committed
-    from app_updates import ps_quote as q, restart_environment, validate_manifest
+    from app_updates import ps_quote as q, restart_environment, validate_manifest, require_user_updates
+    require_user_updates()
     manifest = validate_manifest(manifest)
     checkpoint('Preparing an edition-specific update transaction')
     kind = manifest.get('kind', 'portable')
@@ -303,12 +347,19 @@ Start-Process -FilePath $target -ArgumentList @('--restore', {q('"'+value['fallb
         f'Previous application: {previous}\nPrevious runtime backup: {backup}\n'
         f'Recovery workspace: {recovery}\nTransaction outcome: {directory / "transaction.json"}\n'
         f'Independent previous-version recovery snapshot: {value["fallback_recovery"]}\n'
-        f'If the updater was interrupted, close every app instance in this edition and run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File "{directory / "recover-previous.ps1"}"\n'
+        f'If the updater was interrupted, close every app instance in this edition and ask IT to approve the recovery script before running: powershell.exe -NoProfile -File "{directory / "recover-previous.ps1"}"\n'
         'If startup fails, retain this folder and the previous runtime. Open the previous application and Restore Workspace using the recovery JSON. '
         'Installed-update fallback does not change Setup registration or shortcuts; rerun the previous official Setup for a complete installation rollback.\n', encoding='utf-8')
     checkpoint('Scheduling verified update and restart')
-    process = subprocess.Popen(['powershell.exe','-NoProfile','-NonInteractive','-ExecutionPolicy','Bypass','-File',str(path)],
-                              creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0),close_fds=True,env=restart_environment())
+    try:
+        with (directory/'helper-startup.log').open('wb') as output:
+            process = subprocess.Popen(['powershell.exe','-NoProfile','-NonInteractive','-File',str(path)],
+                                      stdin=subprocess.DEVNULL,stdout=output,stderr=subprocess.STDOUT,
+                                      creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0),close_fds=True,env=restart_environment())
+    except OSError as exc:
+        raise OSError('The update helper could not start. The current app remains open. '
+                      'Ask IT to review the approved update method. '+str(exc)) from exc
+    _wait_for_helper_ready(process,directory/'helper-ready.json',value['token'])
     # Cancellation after scheduling must still run the callback that closes
     # this app; the independent updater is already waiting for its process.
     mark_committed()

@@ -81,7 +81,7 @@ jobs:
             dist/onedir
             dist/ApplianceSignalStudio.exe
             dist/ApplianceSignalStudio_Portable.zip
-          key: windows-runtime-v1-${{ runner.arch }}-${{ steps.python.outputs.python-version }}-${{ hashFiles('*.py', '*.spec', 'requirements*.txt', 'version_info.txt', 'app_icon.ico', 'app_logo.png', 'manuals/*.md', 'profiles/*.json') }}
+          key: windows-runtime-v1-${{ runner.arch }}-${{ steps.python.outputs.python-version }}-${{ hashFiles('*.py', '*.spec', 'rthooks/*.py', 'requirements*.txt', 'version_info.txt', 'app_icon.ico', 'app_logo.png', 'manuals/*.md', 'profiles/*.json') }}
       - name: Build and test portable and single-file executables
         if: steps.runtime-cache.outputs.cache-hit != 'true'
         shell: pwsh
@@ -172,7 +172,7 @@ jobs:
       - name: Upload Windows downloads
         uses: actions/upload-artifact@v4
         with:
-          name: ApplianceSignalStudio-Windows-v2.5.2
+          name: ApplianceSignalStudio-Windows-v2.5.3
           path: |
             dist/ApplianceSignalStudio.exe
             dist/ApplianceSignalStudio_Portable.zip

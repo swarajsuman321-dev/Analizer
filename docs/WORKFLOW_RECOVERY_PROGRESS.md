@@ -4,6 +4,51 @@ Published release: **2.5.2**, independently verified on 3 December 2026.
 Current release branch: `release/2.5.2`; recovered development branch:
 `feature/recover-analysis-workflow`.
 
+## 8 December 2026: managed portable data folders (development)
+
+The user reports a Python DLL blocked by office group policy, including when
+using what they call the portable app. They explicitly require a safe solution
+without bypassing security and asked for a folder beside the application for
+temporary activity. Work is on `fix/managed-portable-storage-2026-12-08`.
+
+Development version **2.5.3** adds a separate genuine one-folder managed package.
+Its marker keeps runtime files in `_internal`, defaults application data to
+`AnalyzerData` beside the EXE, and routes Python temporary data to its `Temp`
+subfolder, with distinct cache/settings/output/log folders. A denied default
+offers an explicit approved-folder chooser; `--data-dir` and
+`--choose-data-dir` support managed shortcuts and deliberate selection. No
+profile pointer or silent storage fallback is created. Missing selected roots
+produce errors. The frozen Matplotlib cache hook defers to validated storage
+before creating its data cache. System TEMP/TMP and DLL search/extraction
+locations are unchanged. Windows/native libraries can still use the system
+drive; a folder chooser cannot execute before Python is permitted to load.
+
+Managed mode blocks executable plugins and all in-app update network/import/
+staging/launch paths before their side effects. Other editions no longer request
+a PowerShell execution-policy override. Their update helper must acknowledge
+readiness before the current app closes; a rejected or cancelled startup keeps
+the app running. Custom storage propagates to normal update restarts. Explicit
+data roots do not automatically import another edition's settings/plugins or
+write installation registry records. Existing source data and releases remain.
+
+Local validation: **20 storage**, **14 managed controls**, **14 managed packaging**,
+and **4 manual/UI** tests passed. Existing update/installer/dual-distribution
+suites passed **32 tests with two native-Windows skips**. A real offscreen
+chooser accepted a Unicode path, handed over to a live Qt window and cancelled
+cleanly. The complete source application self-test passed in managed mode,
+including four fresh CSV clock formats, save/restore, exports and plugin
+rejection. These are source checks, not a Windows executable certification.
+
+Native Windows validation is **pending** at this checkpoint. A separate managed
+development workflow runs the complete native source suite, builds one-folder
+code, and checks the final ZIP twice (default adjacent data and custom data).
+It requires the actual `_internal` runtime, effective temporary-data/cache
+locations, generated font-cache evidence and unchanged runtime/prior data.
+It does not publish a release or replace the public v2.5.2 files. The complete
+ordinary updater lifecycle must be rerun before any ordinary-edition release.
+Office-PC policy acceptance remains untested and requires the organization's
+approval for the EXE and DLLs. See `docs/MANAGED_DEPLOYMENT.md`.
+
 ## 3 December 2026: 2.5.2 released and independently verified
 
 The user explicitly requested publication after receiving the verified timing

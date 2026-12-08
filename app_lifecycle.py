@@ -17,6 +17,9 @@ PRODUCT='Appliance Signal Studio'
 
 
 def settings_directory():
+    from app_storage import data_directory, data_subdirectory
+    if data_directory() is not None:
+        return data_subdirectory('settings')
     override=os.environ.get('ANALIZER_SETTINGS_DIR') or os.environ.get('ANALIZER_OUTPUT_DIR')
     root=Path(override).expanduser() if override else Path(os.environ.get('APPDATA',Path.home()/'.config'))/'ApplianceSignalStudio'
     root.mkdir(parents=True,exist_ok=True)
@@ -155,6 +158,11 @@ def installation_roots():
 
 
 def prepare_user_data():
+    from app_storage import data_directory, managed_mode
+    if data_directory() is not None or managed_mode():
+        # An explicit/managed data folder is independent. Do not scan other
+        # editions, import executable plugins, or rewrite prior configurations.
+        return []
     roots=installation_roots()
     # Legacy portable outputs and per-user plugin locations used by earlier builds.
     sources=[p/'SignalStudio_Output' for p in roots]+roots
@@ -165,6 +173,9 @@ def prepare_user_data():
 
 def finalize_installation():
     """Called only after a normal packaged Windows startup/restore succeeds."""
+    from app_storage import data_directory, managed_mode
+    if data_directory() is not None or managed_mode():
+        return
     if sys.platform!='win32' or not getattr(sys,'frozen',False):return
     executable=Path(sys.executable).resolve();roots=installation_roots();home=settings_directory()
     from app_installation import installed_root

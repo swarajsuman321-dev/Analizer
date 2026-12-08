@@ -5,4 +5,5 @@ def run():
 
 
 if __name__ == '__main__':
-    raise SystemExit(run())
+    from windows_entry import entry_main
+    raise SystemExit(entry_main())
