@@ -18,6 +18,14 @@ MANIFEST_URL=RELEASES+'/latest/download/update.json'
 INSTALLER_MANIFEST_URL=RELEASES+'/latest/download/installer-update.json'
 ZIP_MANIFEST_URL=RELEASES+'/latest/download/zip-update.json'
 MAX_DOWNLOAD=600*1024*1024
+MANAGED_UPDATE_MESSAGE = 'Updates are deployed by your IT administrator in managed mode.'
+
+
+def require_user_updates():
+    """Reject managed-device update actions before network or disk activity."""
+    from app_storage import managed_mode
+    if managed_mode():
+        raise PermissionError(MANAGED_UPDATE_MESSAGE)
 
 
 def version_tuple(value):
@@ -59,6 +67,7 @@ def cache_name(manifest):
 
 def request(url):
     """Try Python's configured proxy; then Windows PAC/SSO if it cannot connect."""
+    require_user_updates()
     req = urllib.request.Request(url, headers={'User-Agent': 'ApplianceSignalStudio-Updater'})
     try:
         return urllib.request.urlopen(req, timeout=30)
@@ -111,6 +120,7 @@ def _windows_system_request(url):
     fallback. It inherits corporate proxy and TLS policies: no password storage,
     custom certificate bypass or execution-policy override.
     """
+    require_user_updates()
     parsed = urlsplit(url)
     if parsed.scheme != 'https' or parsed.hostname != 'github.com' or (
             parsed.username or parsed.password):
@@ -173,6 +183,7 @@ def network_hint(exc):
 
 def import_offline_update(manifest_path, directory, progress=lambda value: None):
     """Import IT-approved update.json + matching EXE without contacting GitHub."""
+    require_user_updates()
     manifest_path = Path(manifest_path)
     if manifest_path.name not in ('update.json','installer-update.json','zip-update.json'):
         raise ValueError('Select update.json, zip-update.json or installer-update.json supplied with the release.')
@@ -208,6 +219,7 @@ def import_offline_update(manifest_path, directory, progress=lambda value: None)
 
 
 def check_latest():
+    require_user_updates()
     from app_installation import distribution_kind
     feed={'installer':INSTALLER_MANIFEST_URL,'portable':MANIFEST_URL,'portable-zip':ZIP_MANIFEST_URL}[distribution_kind()]
     with request(feed) as response:
@@ -217,6 +229,7 @@ def check_latest():
 
 
 def download_update(manifest,directory,progress=lambda value:None):
+    require_user_updates()
     manifest=validate_manifest(manifest);directory=Path(directory);directory.mkdir(parents=True,exist_ok=True)
     name=cache_name(manifest)
     target=directory/name;part=target.with_name(target.name+'.'+secrets.token_hex(8)+'.part')
@@ -239,6 +252,7 @@ def ps_quote(value):return "'"+str(value).replace("'","''")+"'"
 
 def launch_installer(download,recovery,directory,expected_hash,manifest=None):
     """Schedule a verified matching-edition transaction after this app closes."""
+    require_user_updates()
     if sys.platform!='win32' or not getattr(sys,'frozen',False):
         raise ValueError('Automatic installation is available in the downloaded Windows app')
     with Path(download).open('rb') as stream:
@@ -265,5 +279,11 @@ def restart_environment():
     """
     env={key:value for key,value in os.environ.items()
          if not key.upper().startswith('_PYI_') and key.upper()!='_MEIPASS2'}
+    from app_storage import data_directory
+    selected=data_directory()
+    if selected is not None:
+        # A normal-mode app can use selected data storage as well. Its restart
+        # must keep that root without changing the user's Windows environment.
+        env['ANALIZER_DATA_DIR']=str(selected)
     env['PYINSTALLER_RESET_ENVIRONMENT']='1'
     return env

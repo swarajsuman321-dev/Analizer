@@ -5,6 +5,7 @@ import json
 import os
 from pathlib import Path
 import platform
+import shutil
 import subprocess
 import sys
 import time
@@ -103,7 +104,7 @@ def check_bundle(executable, mode, *, env=None):
     print(f'{mode} EXE self-test passed.', flush=True)
 
 
-def build(mode):
+def build(mode, *, check=True):
     env = dict(os.environ, ANALYZER_BUILD_MODE=mode)
     destination = DIST if mode == 'onefile' else DIST / mode
     run([sys.executable, '-m', 'PyInstaller', '--noconfirm', '--clean',
@@ -113,7 +114,8 @@ def build(mode):
                   else destination / 'ApplianceSignalStudio' / 'ApplianceSignalStudio.exe')
     if not executable.is_file():
         raise RuntimeError(f'Expected executable was not created: {executable}')
-    check_bundle(executable, mode)
+    if check:
+        check_bundle(executable, mode)
     if mode == 'onefile':
         from unittest.mock import patch
         from app_updates import restart_environment
@@ -129,10 +131,48 @@ def build(mode):
     return executable
 
 
+def create_managed_package(source=None, *, destination=None, archive_path=None):
+    """Package the genuine folder runtime without changing the ordinary edition.
+
+    The marker selects application behavior; it does not grant Windows policy
+    permission. Runtime files retain their PyInstaller onedir layout.
+    """
+    source = Path(source or DIST / 'onedir' / 'ApplianceSignalStudio').resolve()
+    destination = Path(destination or DIST / 'managed' / 'ApplianceSignalStudio').resolve()
+    archive_path = Path(archive_path or DIST / 'ApplianceSignalStudio_Managed.zip').resolve()
+    if destination == source or source in destination.parents or destination in source.parents:
+        raise ValueError('Managed staging must be separate from the original runtime')
+    if not (source / 'ApplianceSignalStudio.exe').is_file():
+        raise ValueError('Managed package requires the built folder executable')
+    if not list((source / '_internal').glob('python3*.dll')):
+        raise ValueError('Managed package requires the onedir Python runtime in _internal')
+    if (source / 'managed-deployment.json').exists():
+        raise ValueError('Use an unmodified onedir build as the managed package source')
+    if any(path.is_symlink() for path in source.rglob('*')):
+        raise ValueError('Managed runtime must not contain symlinked payload files')
+    for name in ('AnalyzerData', 'SignalStudio_Output'):
+        if (source / name).exists():
+            raise ValueError('Package a fresh runtime before creating user data: ' + name)
+    if destination.exists():
+        shutil.rmtree(destination)
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copytree(source, destination)
+    marker = {'product': 'Appliance Signal Studio', 'schema': 1, 'mode': 'managed'}
+    (destination / 'managed-deployment.json').write_text(
+        json.dumps(marker, indent=2) + '\n', encoding='utf-8')
+    shutil.copyfile(PROJECT / 'docs' / 'MANAGED_DEPLOYMENT.md', destination / 'MANAGED_DEPLOYMENT.md')
+    archive_path.parent.mkdir(parents=True, exist_ok=True)
+    with zipfile.ZipFile(archive_path, 'w', zipfile.ZIP_DEFLATED) as archive:
+        for path in sorted(destination.rglob('*')):
+            if path.is_file():
+                archive.write(path, Path('ApplianceSignalStudio') / path.relative_to(destination))
+    return archive_path
+
+
 def main():
     configure_console()
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--mode', choices=('both', 'onedir', 'onefile', 'debug'), default='both')
+    parser.add_argument('--mode', choices=('both', 'onedir', 'onefile', 'debug', 'managed'), default='both')
     parser.add_argument('--skip-install', action='store_true', help='Use already-installed build dependencies.')
     args = parser.parse_args()
     if sys.platform != 'win32':
@@ -154,6 +194,17 @@ def main():
         # Reuse the supplied code-based logo; data/results are never embedded.
         if not (PROJECT / 'app_icon.ico').exists() or not (PROJECT / 'app_logo.png').exists():
             run([sys.executable, str(PROJECT / 'generate_logo.py')])
+        if args.mode == 'managed':
+            # Run the same complete source suite above, then the frozen self-test
+            # in managed mode from the final ZIP. Do not start an ordinary
+            # portable app and accidentally package its generated user data.
+            executable = build('onedir', check=False)
+            archive = create_managed_package(executable.parent)
+            run([sys.executable, str(PROJECT / 'scripts' / 'check_managed_package.py'),
+                 '--zip', str(archive), '--output', str(BUILD / 'managed-validation')], timeout=660)
+            print(f'\nSUCCESS. Managed DEVELOPMENT package checked: {archive}', flush=True)
+            print('Office deployment still requires approval under the existing application-control policy.')
+            return 0
         modes = ('onedir', 'onefile') if args.mode == 'both' else (args.mode,)
         for mode in modes:
             executable = build(mode)
@@ -166,7 +217,7 @@ def main():
                         archive.write(path, path.relative_to(folder.parent))
         print('\nSUCCESS. Keep the one-folder bundle intact when using the portable version.')
         return 0
-    except (RuntimeError, OSError, subprocess.TimeoutExpired, json.JSONDecodeError) as exc:
+    except (RuntimeError, OSError, ValueError, subprocess.TimeoutExpired) as exc:
         print(f'\nBUILD FAILED: {exc}', file=sys.stderr)
         if os.environ.get('GITHUB_ACTIONS')=='true' and (BUILD/'build.log').exists():
             tail=(BUILD/'build.log').read_text(encoding='utf-8',errors='replace')[-3000:]

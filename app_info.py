@@ -1,5 +1,6 @@
 """Offline version manuals and non-blocking release updates."""
 import re
+import json
 from pathlib import Path
 import sys
 from PySide6 import QtCore,QtGui,QtWidgets
@@ -30,6 +31,23 @@ class InfoTab(QtWidgets.QWidget):
         settings_row=QtWidgets.QHBoxLayout();settings_label=QtWidgets.QLabel('Settings and templates: '+str(settings_directory()));settings_label.setWordWrap(True);settings_label.setTextInteractionFlags(QtCore.Qt.TextInteractionFlag.TextSelectableByMouse)
         settings_button=QtWidgets.QPushButton('Open Settings Folder');settings_button.clicked.connect(lambda:QtGui.QDesktopServices.openUrl(QtCore.QUrl.fromLocalFile(str(settings_directory()))))
         settings_row.addWidget(settings_label,1);settings_row.addWidget(settings_button);layout.addLayout(settings_row)
+        from app_storage import managed_mode,storage_diagnostics
+        diagnostics=storage_diagnostics()
+        self.deployment_label=QtWidgets.QLabel('Deployment: Managed by IT' if managed_mode() else 'Deployment: User managed')
+        layout.addWidget(self.deployment_label)
+        self.storage_labels={}
+        import tempfile
+        locations={'runtime':'Application runtime: '+diagnostics['runtime_dir'],
+                   'data':'Application data: '+(diagnostics.get('data_dir') or 'Windows profile and output folders shown above'),
+                   'temp':'Temporary data: '+(diagnostics.get('temp_dir') or tempfile.gettempdir())}
+        for name,text in locations.items():
+            label=QtWidgets.QLabel(text);label.setWordWrap(True)
+            label.setTextInteractionFlags(QtCore.Qt.TextInteractionFlag.TextSelectableByMouse)
+            self.storage_labels[name]=label;layout.addWidget(label)
+        copy_paths=QtWidgets.QPushButton('Copy location details')
+        copy_paths.clicked.connect(lambda:QtWidgets.QApplication.clipboard().setText(
+            json.dumps({'version':VERSION,**storage_diagnostics()},indent=2)))
+        layout.addWidget(copy_paths)
         row=QtWidgets.QHBoxLayout();self.check_button=QtWidgets.QPushButton('Check for updates');self.install_button=QtWidgets.QPushButton('Download update');self.install_button.setEnabled(False)
         self.cancel_button=QtWidgets.QPushButton('Cancel download');self.cancel_button.hide();self.offline_button=QtWidgets.QPushButton('Import offline update…')
         row.addWidget(self.check_button);row.addWidget(self.install_button);row.addWidget(self.offline_button);row.addWidget(self.cancel_button);row.addStretch();layout.addLayout(row)
@@ -52,17 +70,32 @@ class InfoTab(QtWidgets.QWidget):
         # lives exclusively in the separate nonmodal Help window.
         for name in ('manuals','manual','topics','search','next_match','search_status','versions'):setattr(self,name,getattr(self.help,name))
         self.check_button.clicked.connect(self.check);self.install_button.clicked.connect(self.update);self.cancel_button.clicked.connect(self.cancel_download);self.offline_button.clicked.connect(self.import_offline)
+        self._block_managed_updates()
+
+    def _block_managed_updates(self):
+        """Keep every update entry point passive in an IT-managed deployment."""
+        from app_storage import managed_mode
+        if not managed_mode():return False
+        from app_updates import MANAGED_UPDATE_MESSAGE
+        self.manifest=None;self.download=None
+        for button in (self.check_button,self.install_button,self.offline_button,self.cancel_button):
+            button.setEnabled(False);button.setToolTip(MANAGED_UPDATE_MESSAGE)
+        self.cancel_button.hide();self.progress.hide();self.status.setText(MANAGED_UPDATE_MESSAGE)
+        return True
 
     def run_task(self,fn,complete):
+        if self._block_managed_updates():return
         self.check_button.setEnabled(False);self.install_button.setEnabled(False);self.offline_button.setEnabled(False)
         self.task=UpdateTask(fn,self);self.task.result.connect(complete);self.task.progress.connect(self.progress.setValue)
         task=self.task;task.finished.connect(lambda:self.task_finished(task));task.finished.connect(task.deleteLater);task.start()
 
     def check(self):
+        if self._block_managed_updates():return
         self.manifest=None;self.download=None;self.install_button.setText('Download update');self.notes.clear();self.status.setText('Checking GitHub Releases…')
         self.run_task(check_latest,self.checked)
 
     def checked(self,result,error):
+        if self._block_managed_updates():return
         self.check_button.setEnabled(True);self.install_button.setEnabled(False);self.offline_button.setEnabled(True)
         if error:self.status.setText('Could not check for updates. '+network_hint(error));self.offline_button.setEnabled(True);return
         self.manifest=result
@@ -75,6 +108,7 @@ class InfoTab(QtWidgets.QWidget):
         self.install_button.setEnabled(True)
 
     def import_offline(self):
+        if self._block_managed_updates():return
         if self.task and self.task.isRunning():
             self.status.setText('Finish the current update operation first.')
             return
@@ -91,6 +125,7 @@ class InfoTab(QtWidgets.QWidget):
             filename, self.update_directory(), self.download_progress), self.offline_imported)
 
     def offline_imported(self, result, error):
+        if self._block_managed_updates():return
         self.check_button.setEnabled(True)
         self.offline_button.setEnabled(True)
         self.progress.hide()
@@ -114,6 +149,7 @@ class InfoTab(QtWidgets.QWidget):
             self.status.setText(f'Offline package verified at {download}. Installation requires the Windows EXE.')
 
     def update(self):
+        if self._block_managed_updates():return
         if self.window.busy:self.status.setText('Wait for data processing to finish before updating.');return
         if self.download:
             try:
@@ -147,11 +183,18 @@ class InfoTab(QtWidgets.QWidget):
         self.run_task(lambda:download_update(self.manifest,self.update_directory(),self.download_progress),self.downloaded)
 
     def update_directory(self):
+        from app_updates import require_user_updates
+        require_user_updates()
+        from app_storage import data_directory,data_subdirectory
         from app_installation import distribution_kind
-        path=Path(QtCore.QStandardPaths.writableLocation(QtCore.QStandardPaths.StandardLocation.AppLocalDataLocation))/'updates'/distribution_kind()
+        if data_directory() is not None:
+            path=data_subdirectory('updates')/distribution_kind()
+        else:
+            path=Path(QtCore.QStandardPaths.writableLocation(QtCore.QStandardPaths.StandardLocation.AppLocalDataLocation))/'updates'/distribution_kind()
         path.mkdir(parents=True,exist_ok=True);return path
 
     def downloaded(self,result,error):
+        if self._block_managed_updates():return
         self.check_button.setEnabled(True);self.offline_button.setEnabled(True);self.progress.hide();self.cancel_button.hide()
         if error:self.status.setText('Download failed. '+error);self.install_button.setEnabled(True);return
         self.download=result

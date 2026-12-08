@@ -4,6 +4,87 @@ Published release: **2.5.2**, independently verified on 3 December 2026.
 Current release branch: `release/2.5.2`; recovered development branch:
 `feature/recover-analysis-workflow`.
 
+## 8 December 2026: managed portable data folders (development)
+
+The user reports a Python DLL blocked by office group policy, including when
+using what they call the portable app. They explicitly require a safe solution
+without bypassing security and asked for a folder beside the application for
+temporary activity. Work is on `fix/managed-portable-storage-2026-12-08`.
+
+Development version **2.5.3** adds a separate genuine one-folder managed package.
+The package keeps runtime files in `_internal`; its marker defaults application data to
+`AnalyzerData` beside the EXE, and routes Python temporary data to its `Temp`
+subfolder, with distinct cache/settings/output/log folders. A denied default
+offers an explicit approved-folder chooser; `--data-dir` and
+`--choose-data-dir` support managed shortcuts and deliberate selection. No
+profile pointer or silent storage fallback is created. Missing selected roots
+produce errors. The frozen Matplotlib cache hook defers to validated storage
+before creating its data cache. System TEMP/TMP and DLL search/extraction
+locations are unchanged. Windows/native libraries can still use the system
+drive; a folder chooser cannot execute before Python is permitted to load.
+
+Managed mode blocks executable plugins and all in-app update network/import/
+staging/launch paths before their side effects. Other editions no longer request
+a PowerShell execution-policy override. Their update helper must acknowledge
+readiness before the current app closes; a rejected or cancelled startup keeps
+the app running. Custom storage propagates to normal update restarts. Explicit
+data roots do not automatically import another edition's settings/plugins or
+write installation registry records. Existing source data and releases remain.
+
+Local validation: **20 storage**, **14 managed controls**, **14 managed packaging**,
+and **4 manual/UI** tests passed. Existing update/installer/dual-distribution
+suites passed **32 tests with two native-Windows skips**. A real offscreen
+chooser accepted a Unicode path, handed over to a live Qt window and cancelled
+cleanly. The complete source application self-test passed in managed mode,
+including four fresh CSV clock formats, save/restore, exports and plugin
+rejection. These are source checks, not a Windows executable certification.
+
+Native managed Windows validation **passed** for source
+`d2129e71447163c5ed406958bab319b6305e5923` in
+[run 47989370972](https://github.com/swarajsuman321-dev/Analizer/actions/runs/47989370972).
+The complete native source suite ran **688 tests in 517.838 seconds: 687 passed,
+one skipped, no failures or errors**. The final ZIP passed two complete frozen
+application self-tests: adjacent `AnalyzerData` and an explicit `Selected Data`
+folder. Both loaded the runtime from the package's `_internal` directory and
+reported Python's actual temporary directory as the selected root's `Temp`.
+Matplotlib's actual cache was `cache/matplotlib` inside each selected data root;
+each run generated a readable font cache containing 184 fonts. Runtime payload
+hashes remained unchanged, and the second launch left the first data folder's
+existing files unchanged. Both GUI self-tests passed the four CSV timing formats,
+workspace recovery, source preservation, exports and managed plugin rejection.
+
+The checked managed ZIP has **2,599 files**, is **156,315,861 bytes**, and has
+SHA-256 `f1e1fdea197505e53444759be5675ee281054ee7db3b87c50d9eb45424d02034`.
+Independent download verification matched the outer GitHub artifact's size/hash
+and the inner ZIP's native-report size/hash, checked CRC and layout, verified
+the EXE/Python DLL digests and matched packaged instructions to the source.
+The exact ZIP is prepared as `ApplianceSignalStudio_Managed_2.5.3_Development.zip`
+for direct user download. Permanent evidence is in
+`docs/validation/managed-v2.5.3-native.json` and
+`docs/validation/managed-v2.5.3-delivery.json`.
+
+This remains a **development** package on draft PR #4. Main and the public
+v2.5.2 release are unchanged. As of 8 December 2026 at 05:05 UTC, the separate
+ordinary Windows [run 47989376215](https://github.com/swarajsuman321-dev/Analizer/actions/runs/47989376215)
+had passed its initial native update/channel checks and was still building and
+testing its ordinary editions; the full ordinary installer/update lifecycle is
+not yet claimed revalidated. Office-PC policy acceptance and a native interactive
+folder-picker test remain unperformed. Windows and third-party components may
+still use the system drive. The next deployment check is to have the actual
+office policy approve the EXE/dependencies and test the managed package on that
+laptop. See `docs/MANAGED_DEPLOYMENT.md`.
+
+The first native managed run `47987778478` stopped before packaging: **688 tests
+in 509.357 seconds, 13 failures and one skip**. All failures were in new storage
+or package tests. Windows supplied 8.3 fixture paths (`RUNNER~1`) while product
+paths were canonical, and Windows normalized a deliberately malformed ZIP test
+entry before it reached validation. Fixture roots now use canonical paths while
+retaining all boundary/no-fallback assertions. The archive gate examines the
+original ZIP spelling, and its test deliberately preserves malformed spelling.
+The corrected **20 storage and 14 package tests passed locally**. No native
+package was produced by that failed run. The subsequent successful native gate
+and its exact downloadable package are recorded above.
+
 ## 3 December 2026: 2.5.2 released and independently verified
 
 The user explicitly requested publication after receiving the verified timing

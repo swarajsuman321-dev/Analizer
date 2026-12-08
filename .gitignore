@@ -8,3 +8,4 @@ dist/
 patches/
 patches_config.json
 SignalStudio_Output/
+AnalyzerData/
