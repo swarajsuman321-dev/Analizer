@@ -1,0 +1,185 @@
+{
+  "schema": 1,
+  "ok": true,
+  "version": "2.5.3",
+  "classification": "DEVELOPMENT",
+  "package": "D:\\a\\Analizer\\Analizer\\dist\\ApplianceSignalStudio_Managed.zip",
+  "source_commit": "d2129e71447163c5ed406958bab319b6305e5923",
+  "cases": [
+    {
+      "name": "adjacent",
+      "ok": true,
+      "report": "D:\\a\\Analizer\\Analizer\\build\\managed-validation\\run-v8iu8iia\\adjacent\\self-test.json",
+      "frozen": true,
+      "executable": "D:\\a\\Analizer\\Analizer\\build\\managed-validation\\run-v8iu8iia\\deployment\\ApplianceSignalStudio\\ApplianceSignalStudio.exe",
+      "runtime_dir": "D:\\a\\Analizer\\Analizer\\build\\managed-validation\\run-v8iu8iia\\deployment\\ApplianceSignalStudio\\_internal",
+      "data_dir": "D:\\a\\Analizer\\Analizer\\build\\managed-validation\\run-v8iu8iia\\deployment\\ApplianceSignalStudio\\AnalyzerData",
+      "managed": true,
+      "version": "2.5.3",
+      "settings_dir": "D:\\a\\Analizer\\Analizer\\build\\managed-validation\\run-v8iu8iia\\deployment\\ApplianceSignalStudio\\AnalyzerData\\settings",
+      "output_dir": "D:\\a\\Analizer\\Analizer\\build\\managed-validation\\run-v8iu8iia\\deployment\\ApplianceSignalStudio\\AnalyzerData\\output",
+      "cache_dir": "D:\\a\\Analizer\\Analizer\\build\\managed-validation\\run-v8iu8iia\\deployment\\ApplianceSignalStudio\\AnalyzerData\\cache",
+      "temp_dir": "D:\\a\\Analizer\\Analizer\\build\\managed-validation\\run-v8iu8iia\\deployment\\ApplianceSignalStudio\\AnalyzerData\\Temp",
+      "effective_temp_dir": "D:\\a\\Analizer\\Analizer\\build\\managed-validation\\run-v8iu8iia\\deployment\\ApplianceSignalStudio\\AnalyzerData\\Temp",
+      "matplotlib_cache_dir": "D:\\a\\Analizer\\Analizer\\build\\managed-validation\\run-v8iu8iia\\deployment\\ApplianceSignalStudio\\AnalyzerData\\cache\\matplotlib",
+      "plugins_enabled": false,
+      "self_updates_enabled": false,
+      "matplotlib_cache_files": [
+        {
+          "file": "fontlist-v390.json",
+          "bytes": 63390,
+          "sha256": "14413e5581eb5cfef3fbd9c6711b430c92d942f7ae9184c2a9f0350639b757bc",
+          "fonts": 184
+        }
+      ],
+      "gui_self_test": {
+        "qt_gui_checked": true,
+        "channels": 2,
+        "csv_timing": {
+          "fresh_open": true,
+          "workspace_restore": true,
+          "fresh_open_after_restore": true,
+          "rows_per_recording": 6,
+          "channels_per_recording": 2,
+          "span_seconds": 0.50075,
+          "source_preserved": true,
+          "formats": [
+            "bom_datetime",
+            "bom_split_datetime",
+            "numeric_calendar_clock",
+            "bom_chinese_time"
+          ],
+          "format_spans_seconds": {
+            "bom_datetime": 0.50075,
+            "bom_split_datetime": 0.50075,
+            "numeric_calendar_clock": 0.50075,
+            "bom_chinese_time": 120.201123
+          }
+        },
+        "checks": [
+          "Qt startup",
+          "fresh BOM CSV timestamps and recovery timing",
+          "application and window icons",
+          "bundled version manual",
+          "separate About and User Manual windows",
+          "single header navigation and fixed hover readout",
+          "per-file channel controls",
+          "Windows product/version identity",
+          "TDMS reader and units",
+          "TDMS parameter review and saved template",
+          "whole recording removal",
+          "mouse XY hover",
+          "synthetic channel data",
+          "FFT coordinate separation",
+          "portable workspace",
+          "SVG presentation",
+          "PDF/PNG reports",
+          "interval Excel/CSV",
+          "presets",
+          "normalized tracks",
+          "managed plugin rejection",
+          "full workbook",
+          "image-reference calibration",
+          "bundled appliance profiles",
+          "engineering KPI energy",
+          "engineering PDF and nine-sheet workbook"
+        ]
+      },
+      "runtime_payload_unchanged": true
+    },
+    {
+      "name": "selected",
+      "ok": true,
+      "report": "D:\\a\\Analizer\\Analizer\\build\\managed-validation\\run-v8iu8iia\\selected\\self-test.json",
+      "frozen": true,
+      "executable": "D:\\a\\Analizer\\Analizer\\build\\managed-validation\\run-v8iu8iia\\deployment\\ApplianceSignalStudio\\ApplianceSignalStudio.exe",
+      "runtime_dir": "D:\\a\\Analizer\\Analizer\\build\\managed-validation\\run-v8iu8iia\\deployment\\ApplianceSignalStudio\\_internal",
+      "data_dir": "D:\\a\\Analizer\\Analizer\\build\\managed-validation\\run-v8iu8iia\\Selected Data",
+      "managed": true,
+      "version": "2.5.3",
+      "settings_dir": "D:\\a\\Analizer\\Analizer\\build\\managed-validation\\run-v8iu8iia\\Selected Data\\settings",
+      "output_dir": "D:\\a\\Analizer\\Analizer\\build\\managed-validation\\run-v8iu8iia\\Selected Data\\output",
+      "cache_dir": "D:\\a\\Analizer\\Analizer\\build\\managed-validation\\run-v8iu8iia\\Selected Data\\cache",
+      "temp_dir": "D:\\a\\Analizer\\Analizer\\build\\managed-validation\\run-v8iu8iia\\Selected Data\\Temp",
+      "effective_temp_dir": "D:\\a\\Analizer\\Analizer\\build\\managed-validation\\run-v8iu8iia\\Selected Data\\Temp",
+      "matplotlib_cache_dir": "D:\\a\\Analizer\\Analizer\\build\\managed-validation\\run-v8iu8iia\\Selected Data\\cache\\matplotlib",
+      "plugins_enabled": false,
+      "self_updates_enabled": false,
+      "matplotlib_cache_files": [
+        {
+          "file": "fontlist-v390.json",
+          "bytes": 63390,
+          "sha256": "90c2ce235467914057e9820bdd779091d791b310df6f589ff3b8cf3aab05f340",
+          "fonts": 184
+        }
+      ],
+      "gui_self_test": {
+        "qt_gui_checked": true,
+        "channels": 2,
+        "csv_timing": {
+          "fresh_open": true,
+          "workspace_restore": true,
+          "fresh_open_after_restore": true,
+          "rows_per_recording": 6,
+          "channels_per_recording": 2,
+          "span_seconds": 0.50075,
+          "source_preserved": true,
+          "formats": [
+            "bom_datetime",
+            "bom_split_datetime",
+            "numeric_calendar_clock",
+            "bom_chinese_time"
+          ],
+          "format_spans_seconds": {
+            "bom_datetime": 0.50075,
+            "bom_split_datetime": 0.50075,
+            "numeric_calendar_clock": 0.50075,
+            "bom_chinese_time": 120.201123
+          }
+        },
+        "checks": [
+          "Qt startup",
+          "fresh BOM CSV timestamps and recovery timing",
+          "application and window icons",
+          "bundled version manual",
+          "separate About and User Manual windows",
+          "single header navigation and fixed hover readout",
+          "per-file channel controls",
+          "Windows product/version identity",
+          "TDMS reader and units",
+          "TDMS parameter review and saved template",
+          "whole recording removal",
+          "mouse XY hover",
+          "synthetic channel data",
+          "FFT coordinate separation",
+          "portable workspace",
+          "SVG presentation",
+          "PDF/PNG reports",
+          "interval Excel/CSV",
+          "presets",
+          "normalized tracks",
+          "managed plugin rejection",
+          "full workbook",
+          "image-reference calibration",
+          "bundled appliance profiles",
+          "engineering KPI energy",
+          "engineering PDF and nine-sheet workbook"
+        ]
+      },
+      "runtime_payload_unchanged": true,
+      "previous_adjacent_data_unchanged": true,
+      "previous_adjacent_data_files": 1
+    }
+  ],
+  "office_policy_validated": false,
+  "limitations": [
+    "No affected office-PC policy test was performed.",
+    "No native interactive folder-chooser test was performed.",
+    "This does not certify all Windows or third-party activity avoids the system drive."
+  ],
+  "archive": {
+    "files": 2599,
+    "bytes": 156315861,
+    "sha256": "f1e1fdea197505e53444759be5675ee281054ee7db3b87c50d9eb45424d02034"
+  }
+}
