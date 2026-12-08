@@ -19,7 +19,9 @@ class AppStorageTests(unittest.TestCase):
     def setUp(self):
         self.stack = ExitStack()
         self.addCleanup(self.stack.close)
-        self.base = Path(self.stack.enter_context(tempfile.TemporaryDirectory()))
+        # Match the production resolver, including Windows short-name aliases
+        # such as RUNNER~1 used by hosted runners' temporary-directory setting.
+        self.base = Path(self.stack.enter_context(tempfile.TemporaryDirectory())).resolve()
         self.application = self.base / 'approved application'
         self.application.mkdir()
         (self.application / '_internal').mkdir()

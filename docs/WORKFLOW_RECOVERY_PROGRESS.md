@@ -49,6 +49,16 @@ ordinary updater lifecycle must be rerun before any ordinary-edition release.
 Office-PC policy acceptance remains untested and requires the organization's
 approval for the EXE and DLLs. See `docs/MANAGED_DEPLOYMENT.md`.
 
+The first native managed run `47987778478` stopped before packaging: **688 tests
+in 509.357 seconds, 13 failures and one skip**. All failures were in new storage
+or package tests. Windows supplied 8.3 fixture paths (`RUNNER~1`) while product
+paths were canonical, and Windows normalized a deliberately malformed ZIP test
+entry before it reached validation. Fixture roots now use canonical paths while
+retaining all boundary/no-fallback assertions. The archive gate examines the
+original ZIP spelling, and its test deliberately preserves malformed spelling.
+The corrected **20 storage and 14 package tests pass locally**. No native
+package was produced by that failed run; a fresh native gate remains required.
+
 ## 3 December 2026: 2.5.2 released and independently verified
 
 The user explicitly requested publication after receiving the verified timing

@@ -13,7 +13,8 @@ class ManagedPackageTests(unittest.TestCase):
     def setUp(self):
         self.temporary = tempfile.TemporaryDirectory()
         self.addCleanup(self.temporary.cleanup)
-        self.root = Path(self.temporary.name)
+        # Windows TEMP may use an 8.3 alias; production paths are canonicalized.
+        self.root = Path(self.temporary.name).resolve()
         self.source = self.root / 'ordinary' / 'ApplianceSignalStudio'
         (self.source / '_internal').mkdir(parents=True)
         (self.source / 'ApplianceSignalStudio.exe').write_bytes(b'MZ-test-runtime')
@@ -67,7 +68,13 @@ class ManagedPackageTests(unittest.TestCase):
             with self.subTest(path=unsafe):
                 self.package()
                 with zipfile.ZipFile(self.archive, 'a') as archive:
-                    archive.writestr(unsafe, b'executable')
+                    entry = zipfile.ZipInfo()
+                    # Preserve the deliberately malformed archive spelling:
+                    # ZipInfo(unsafe) itself normalizes separators on Windows.
+                    entry.filename = entry.orig_filename = unsafe
+                    archive.writestr(entry, b'executable')
+                with zipfile.ZipFile(self.archive) as archive:
+                    self.assertEqual(archive.infolist()[-1].orig_filename, unsafe)
                 with self.assertRaises(ValueError):
                     validate_archive(self.archive)
 
@@ -88,7 +95,7 @@ class ManagedRuntimeEvidenceTests(unittest.TestCase):
     def setUp(self):
         self.temporary = tempfile.TemporaryDirectory()
         self.addCleanup(self.temporary.cleanup)
-        self.root = Path(self.temporary.name)
+        self.root = Path(self.temporary.name).resolve()
         self.executable = self.root / 'runtime' / 'ApplianceSignalStudio.exe'
         self.executable.parent.mkdir()
         self.executable.write_bytes(b'MZ-test-runtime')

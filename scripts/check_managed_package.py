@@ -38,7 +38,10 @@ def validate_archive(path):
     with zipfile.ZipFile(path) as archive:
         files = {}
         for entry in archive.infolist():
-            raw = entry.filename
+            # ZipInfo normalizes backslashes on Windows (and truncates NULs).
+            # Validate the original archive spelling before those aliases hide
+            # an unsafe entry from the extraction gate.
+            raw = entry.orig_filename
             item = PurePosixPath(raw)
             if ('\\' in raw or ':' in raw or item.is_absolute() or '..' in item.parts
                     or not item.parts or item.parts[0] != PACKAGE_ROOT
