@@ -4,6 +4,34 @@ Published release: **2.5.2**, independently verified on 3 December 2026.
 Current release branch: `release/2.5.2`; recovered development branch:
 `feature/recover-analysis-workflow`.
 
+## 22 December 2026: recovered the managed standalone fix for delivery
+
+The user asked to fix the startup/user-folder failure after the main-branch
+audit. Repository-wide build history revealed that the existing managed 2.5.3
+implementation on `fix/managed-portable-storage-2026-12-08` already provides
+explicit application-local data storage, a denied-folder chooser and visible
+startup exception details. Preserve that implementation and its existing PR #4;
+do not replace it with an independent automatic-fallback storage prototype.
+
+Recovery uses checkpoint `d872eaf`, whose application source is identical to the
+native-tested `d2129e7`; only evidence/progress documents differ. GitHub confirmed
+managed Windows run `47989370972` succeeded and artifact `16136852997` is still
+available until 7 January 2027. Its current size/digest match the saved delivery
+record. The separate ordinary Windows run `47989376215` also now reports success.
+This session reran 20 storage, 14 managed-control and 14 managed-package source
+tests with Qt offscreen: all 48 passed.
+
+The Cloud proxy rejected the artifact-storage HTTPS tunnel with 403, preventing
+a fresh local copy or new byte/CRC check. The original native-tested artifact is
+available through its GitHub download link. Detailed instructions, limits and
+evidence are in [the recovery record](MANAGED_BUILD_RECOVERY_2026-12-22.md).
+No new executable, main merge or public release is claimed by this checkpoint.
+
+Next concrete task: run the recovered managed package on the affected PC, using
+its complete folder and adjacent AnalyzerData or a deliberately selected data
+folder. Capture the actual 2.5.3 exception/log if it still fails. Company policy
+acceptance and native interactive folder-picker validation remain unperformed.
+
 ## 8 December 2026: managed portable data folders (development)
 
 The user reports a Python DLL blocked by office group policy, including when
