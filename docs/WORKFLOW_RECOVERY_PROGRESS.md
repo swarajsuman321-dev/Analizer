@@ -4,6 +4,34 @@ Published release: **2.5.2**, independently verified on 3 December 2026.
 Current release branch: `release/2.5.2`; recovered development branch:
 `feature/recover-analysis-workflow`.
 
+## 22 December 2026: standalone storage and startup-message audit
+
+Inspected current GitHub main `1a8836e` in a separate worktree, preserving the
+existing checkout. The runtime/packaging files reviewed are unchanged from
+released 2.5.2 source `aab064a`. Findings and the existing native diagnostic
+command are recorded in [STANDALONE_PATH_AUDIT.md](STANDALONE_PATH_AUDIT.md).
+
+The application is standalone, with no particular Windows user profile required
+by the reviewed runtime paths. It still uses APPDATA for settings, LOCALAPPDATA
+for startup logs, Qt local application data for update storage, and normal
+temporary storage where applicable. Standalone outputs normally follow the EXE.
+Settings preparation requires writable storage before the main window opens;
+the standalone read-only-output fallback also uses literal home/Documents
+instead of the Windows redirected Documents known folder.
+
+Eight targeted Linux source probes passed using synthetic paths and mocked
+write denials/frozen identity/Windows MessageBox. The exact reported generic
+startup popup is reproducible when the application cannot write its error log;
+it hides the preceding startup exception. This does not establish that initial
+exception or prove an application-control block. No native Windows/corporate
+machine test was performed. No application code, version or release changed.
+
+Next concrete task: obtain the executable's `--installation-check` JSON and
+confirm its edition/version, then distinguish runtime failures from personal
+storage access. Preserve original startup diagnostics when implementing a fix;
+do not silently relocate existing settings or claim a corporate-machine repair
+based solely on simulated filesystem denials.
+
 ## 3 December 2026: 2.5.2 released and independently verified
 
 The user explicitly requested publication after receiving the verified timing
