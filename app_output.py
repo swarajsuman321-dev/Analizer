@@ -1,28 +1,18 @@
 """Portable outputs stay beside the EXE; installed outputs stay in Documents."""
 from pathlib import Path
 import os
-import sys
 
 
 def output_directory():
     override=os.environ.get('ANALIZER_OUTPUT_DIR')
-    base=Path(sys.executable).resolve().parent if getattr(sys,'frozen',False) else Path(__file__).resolve().parent
+    from app_storage import application_directory,documents_directory,first_writable_directory
+    base=application_directory()
     from app_installation import installed_root
     if installed_root():
-        from PySide6.QtCore import QStandardPaths
-        documents=QStandardPaths.writableLocation(QStandardPaths.StandardLocation.DocumentsLocation)
-        base=Path(documents) if documents else Path.home()/'Documents'
+        base=documents_directory()
     preferred=Path(override).expanduser() if override else base/'SignalStudio_Output'
-    candidates=[preferred] if override else [preferred,Path.home()/'Documents'/'SignalStudio_Output']
-    for root in candidates:
-        try:
-            root.mkdir(parents=True,exist_ok=True)
-            # Check actual write access, including a read-only application folder.
-            import tempfile
-            with tempfile.TemporaryFile(dir=root):pass
-            return root
-        except OSError:
-            if root==candidates[-1]:raise
+    candidates=[preferred] if override else [preferred,documents_directory()/'SignalStudio_Output']
+    return first_writable_directory(candidates,'configured output' if override else 'output')
 
 
 def output_path(name,category='reports'):

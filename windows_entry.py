@@ -107,14 +107,29 @@ def self_test():
 
 
 def startup_error(details):
-    base = Path(os.environ.get('LOCALAPPDATA', str(Path.home()))) / 'ApplianceSignalStudio'
+    # This path must work even when normal dependency imports or profile folders
+    # failed. Never replace the original exception with a logging error.
+    log = None
     try:
-        base.mkdir(parents=True,exist_ok=True)
-        log = base / 'startup-error.log'
-        log.write_text(details,encoding='utf-8')
-        message = f'The analyzer could not start. Details are saved in:\n{log}'
-    except OSError:
-        message = 'The analyzer could not start. Run the diagnostic build for details.'
+        from app_storage import startup_log_directories
+        for base in startup_log_directories():
+            try:
+                base.mkdir(parents=True,exist_ok=True)
+                candidate = base / 'startup-error.log'
+                candidate.write_text(details,encoding='utf-8')
+                log = candidate
+                break
+            except (OSError, ValueError):
+                continue
+    except (ImportError, OSError, ValueError, RuntimeError):
+        pass
+    lines = str(details).strip().splitlines()
+    summary = lines[-1] if lines else 'No exception details were available.'
+    message = 'The analyzer could not start.\n\n' + summary
+    if log is not None:
+        message += f'\n\nFull details are saved in:\n{log}'
+    else:
+        message += '\n\nThe error log could not be saved. Startup details:\n' + str(details)[-6000:]
     if sys.platform == 'win32':
         import ctypes
         ctypes.windll.user32.MessageBoxW(None,message,'Appliance Signal Studio',0x10)
@@ -159,8 +174,11 @@ def entry_main():
         return run()
     except Exception:
         details=traceback.format_exc()
-        from app_update_transaction import acknowledge_failure
-        acknowledge_failure(details)
+        try:
+            from app_update_transaction import acknowledge_failure
+            acknowledge_failure(details)
+        except Exception:
+            pass  # Update signalling must never hide the startup exception.
         if not args.update_request:startup_error(details)
         return 1
 

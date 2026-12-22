@@ -1,5 +1,11 @@
 # Analysis workflow recovery
 
+Archive notice (22 December 2026): this branch contains a superseded initial
+storage experiment. Read [its status](SUPERSEDED_STORAGE_PROTOTYPE.md) before
+continuing. The selected managed implementation and delivery checkpoint are on
+`fix/managed-portable-storage-2026-12-08` and
+`fix/standalone-storage-recovery-2026-12-22`; do not ship this prototype.
+
 Published release: **2.5.2**, independently verified on 3 December 2026.
 Current release branch: `release/2.5.2`; recovered development branch:
 `feature/recover-analysis-workflow`.

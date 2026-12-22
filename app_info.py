@@ -30,6 +30,7 @@ class InfoTab(QtWidgets.QWidget):
         settings_row=QtWidgets.QHBoxLayout();settings_label=QtWidgets.QLabel('Settings and templates: '+str(settings_directory()));settings_label.setWordWrap(True);settings_label.setTextInteractionFlags(QtCore.Qt.TextInteractionFlag.TextSelectableByMouse)
         settings_button=QtWidgets.QPushButton('Open Settings Folder');settings_button.clicked.connect(lambda:QtGui.QDesktopServices.openUrl(QtCore.QUrl.fromLocalFile(str(settings_directory()))))
         settings_row.addWidget(settings_label,1);settings_row.addWidget(settings_button);layout.addLayout(settings_row)
+        self.storage_notice=QtWidgets.QLabel();self.storage_notice.setWordWrap(True);self.storage_notice.hide();layout.addWidget(self.storage_notice)
         row=QtWidgets.QHBoxLayout();self.check_button=QtWidgets.QPushButton('Check for updates');self.install_button=QtWidgets.QPushButton('Download update');self.install_button.setEnabled(False)
         self.cancel_button=QtWidgets.QPushButton('Cancel download');self.cancel_button.hide();self.offline_button=QtWidgets.QPushButton('Import offline update…')
         row.addWidget(self.check_button);row.addWidget(self.install_button);row.addWidget(self.offline_button);row.addWidget(self.cancel_button);row.addStretch();layout.addLayout(row)
@@ -148,8 +149,8 @@ class InfoTab(QtWidgets.QWidget):
 
     def update_directory(self):
         from app_installation import distribution_kind
-        path=Path(QtCore.QStandardPaths.writableLocation(QtCore.QStandardPaths.StandardLocation.AppLocalDataLocation))/'updates'/distribution_kind()
-        path.mkdir(parents=True,exist_ok=True);return path
+        from app_storage import update_directory
+        return update_directory(distribution_kind())
 
     def downloaded(self,result,error):
         self.check_button.setEnabled(True);self.offline_button.setEnabled(True);self.progress.hide();self.cancel_button.hide()

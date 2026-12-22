@@ -17,10 +17,8 @@ PRODUCT='Appliance Signal Studio'
 
 
 def settings_directory():
-    override=os.environ.get('ANALIZER_SETTINGS_DIR') or os.environ.get('ANALIZER_OUTPUT_DIR')
-    root=Path(override).expanduser() if override else Path(os.environ.get('APPDATA',Path.home()/'.config'))/'ApplianceSignalStudio'
-    root.mkdir(parents=True,exist_ok=True)
-    return root
+    from app_storage import settings_directory as select_settings
+    return select_settings()
 
 
 def digest(path):
@@ -31,32 +29,38 @@ def write_json(path,value):
     with atomic_output(path) as temporary:Path(temporary).write_text(json.dumps(value,indent=2),encoding='utf-8')
 
 
-def migrate_user_files(roots,destination=None):
+def migrate_user_files(roots,destination=None,on_error=None):
     """Copy settings without overwriting newer choices; preserve conflicts."""
     destination=Path(destination) if destination else settings_directory();destination.mkdir(parents=True,exist_ok=True)
     result=[]
-    for base in dict.fromkeys(Path(p).resolve() for p in roots):
-        if not base.is_dir() or base==destination.resolve():continue
-        token=hashlib.sha256(str(base).encode()).hexdigest()[:12]
-        sources=[]
-        for relative in ('templates','presets','patches','settings','workspaces'):
-            directory=base/relative
-            if directory.is_dir():sources.extend(p for p in directory.rglob('*') if p.is_file() and not p.is_symlink())
-        # A portable app may live in Downloads alongside unrelated documents.
-        # Only named app configurations are eligible outside its owned folders.
-        sources.extend(p for p in base.glob('*') if p.is_file() and p.suffix.lower() in ('.json','.xml','.ini','.cfg','.npz') and any(token in p.name.lower() for token in ('preset','template','workspace','settings','config','layout','channel')))
-        for source in sources:
-            # Do not follow links outside the discovered settings directory.
-            if not source.resolve().is_relative_to(base):continue
-            relative=source.relative_to(base)
-            if relative.name in ('installations.json','lifecycle.json','install-inventory.json','migration.json'):continue
-            target=destination/relative
-            if target.exists() and digest(target)!=digest(source):target=destination/'legacy-imports'/token/relative
-            target.parent.mkdir(parents=True,exist_ok=True)
-            if not target.exists():
-                with atomic_output(target) as temporary:shutil.copy2(source,temporary)
-            if digest(target)!=digest(source):raise OSError('Settings migration verification failed: '+str(source))
-            result.append({'source':str(source),'destination':str(target),'sha256':digest(target)})
+    seen=set()
+    for original in roots:
+        try:
+            base=Path(original).resolve()
+            if base in seen:continue
+            seen.add(base)
+            if not base.is_dir() or base==destination.resolve():continue
+            token=hashlib.sha256(str(base).encode()).hexdigest()[:12]
+            sources=[]
+            for relative in ('templates','presets','patches','settings','workspaces'):
+                directory=base/relative
+                if directory.is_dir():sources.extend(p for p in directory.rglob('*') if p.is_file() and not p.is_symlink())
+            # Portable applications may share Downloads with unrelated files.
+            sources.extend(p for p in base.glob('*') if p.is_file() and p.suffix.lower() in ('.json','.xml','.ini','.cfg','.npz') and (p.name=='dialog-history.json' or any(word in p.name.lower() for word in ('preset','template','workspace','settings','config','layout','channel'))))
+            for source in sources:
+                if not source.resolve().is_relative_to(base):continue
+                relative=source.relative_to(base)
+                if relative.name in ('installations.json','lifecycle.json','install-inventory.json','migration.json'):continue
+                target=destination/relative
+                if target.exists() and digest(target)!=digest(source):target=destination/'legacy-imports'/token/relative
+                target.parent.mkdir(parents=True,exist_ok=True)
+                if not target.exists():
+                    with atomic_output(target) as temporary:shutil.copy2(source,temporary)
+                if digest(target)!=digest(source):raise OSError('Settings migration verification failed: '+str(source))
+                result.append({'source':str(source),'destination':str(target),'sha256':digest(target)})
+        except OSError as exc:
+            if on_error is None:raise
+            on_error(original,exc)
     write_json(destination/'migration.json',{'version':1,'files':result})
     return result
 
@@ -154,13 +158,26 @@ def installation_roots():
     return list(dict.fromkeys(p.resolve() for p in roots if p.is_absolute()))
 
 
-def prepare_user_data():
+def prepare_user_data(notices=None):
+    from app_storage import default_settings_directory,settings_location_notice
+    notices=[] if notices is None else notices
+    destination=settings_directory()
+    notice=settings_location_notice(destination)
+    if notice:notices.append(notice)
     roots=installation_roots()
     # Legacy portable outputs and per-user plugin locations used by earlier builds.
     sources=[p/'SignalStudio_Output' for p in roots]+roots
-    local=Path(os.environ.get('LOCALAPPDATA',Path.home()/'.local/share'))/'ApplianceSignalStudio'
-    sources.append(local)
-    return migrate_user_files(sources)
+    local=os.environ.get('LOCALAPPDATA')
+    if local:sources.append(Path(local)/'ApplianceSignalStudio')
+    else:
+        try:sources.append(Path.home()/'.local/share'/'ApplianceSignalStudio')
+        except (OSError,RuntimeError):pass
+    if notice:
+        try:sources.insert(0,default_settings_directory())
+        except (OSError,RuntimeError):pass
+    def import_error(source,error):
+        notices.append(f'Previous settings in {source} could not be imported: {error}. Original files are kept.')
+    return migrate_user_files(sources,destination,on_error=import_error)
 
 
 def finalize_installation():

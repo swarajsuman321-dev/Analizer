@@ -1173,8 +1173,13 @@ def run_workbench():
     app=QtWidgets.QApplication.instance() or QtWidgets.QApplication(sys.argv)
     app.setStyle('Fusion');from app_identity import apply_identity
     from app_lifecycle import prepare_user_data,finalize_installation
-    prepare_user_data()
+    storage_notices=[]
+    prepare_user_data(notices=storage_notices)
     apply_identity();window=AdvancedStudioWindow();window.showMaximized()
+    if storage_notices:
+        message='\n'.join(storage_notices)
+        window.info.storage_notice.setText(message);window.info.storage_notice.show()
+        window.statusBar().showMessage(storage_notices[0])
     startup_ready=True
     if '--restore' in sys.argv:
         index=sys.argv.index('--restore')
