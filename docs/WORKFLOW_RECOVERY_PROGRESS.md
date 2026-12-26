@@ -4,7 +4,7 @@ Published release: **2.5.2**, independently verified on 3 December 2026.
 Current release branch: `release/2.5.2`; recovered development branch:
 `feature/recover-analysis-workflow`.
 
-## 22 December 2026: user-confirmed startup and signed-release preparation
+## 26 December 2026: user-confirmed startup and signed-release preparation
 
 The user confirms that the managed app opens on the affected PC and requests
 Windows signing and release. Treat this as a user startup confirmation, not a
@@ -29,11 +29,23 @@ passwords must be supplied through appropriate service/repository settings,
 never chat or committed files. The staging job does not invent a publisher or
 use a self-signed certificate as trusted signing.
 
-Next: verify the draft job/result, obtain the authorized signing method and
-publisher identity, sign through that provider, rerun checks on the actual
-signed ZIP and regenerate its hashes/evidence before final publication. The
-user-authorized release remains pending that signing dependency. Do not merge
-the ordinary release branch or publish unsigned assets as though signed.
+The native staging job [51949493299](https://github.com/swarajsuman321-dev/Analizer/actions/runs/51949493299)
+completed successfully on 26 December. All seven staging tests passed on Windows.
+It verified the original artifact and ZIP, then staged six files in the
+[managed draft](https://github.com/swarajsuman321-dev/Analizer/releases/tag/untagged-1ffb44528a50698a0188)
+(release ID `498403598`, target `d2129e7`). API verification confirms the draft
+state and the ZIP's original 156,315,861-byte size and SHA-256. Windows reported
+the bundled EXE as **NotSigned**, with no signer or timestamp certificate. The
+actual report is preserved in
+[candidate-signature evidence](validation/managed-v2.5.3-candidate-signature.json).
+The public latest-release API still returns final `v2.5.2`.
+
+Next: obtain the authorized signing method and publisher identity, sign through
+that provider, rerun checks on the actual signed ZIP and regenerate its
+hashes/evidence before final publication. The user-authorized release remains
+pending that signing dependency. Do not merge the ordinary release branch or
+publish unsigned assets as though signed. No private key/password was requested
+in chat, read from repository secrets or committed.
 
 ## 22 December 2026: recovered the managed standalone fix for delivery
 

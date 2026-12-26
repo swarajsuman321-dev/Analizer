@@ -1,0 +1,25 @@
+{
+  "schema": 1,
+  "version": "2.5.3",
+  "source_commit": "d2129e71447163c5ed406958bab319b6305e5923",
+  "native_workflow_run": 47989370972,
+  "native_artifact_id": 16136852997,
+  "artifact_digest_verified": true,
+  "managed_zip": {
+    "files": 2599,
+    "bytes": 156315861,
+    "sha256": "f1e1fdea197505e53444759be5675ee281054ee7db3b87c50d9eb45424d02034"
+  },
+  "authenticode": {
+    "status": "NotSigned",
+    "message": "The file D:\\a\\Analizer\\Analizer\\build\\managed-release-candidate\\signature-inspection\\ApplianceSignalStudio.exe is not digitally signed. You cannot run this script on the current system. For more information about running scripts and setting execution policy, see about_Execution_Policies at https://go.microsoft.com/fwlink/?LinkID=135170",
+    "signer_subject": null,
+    "signer_thumbprint": null,
+    "timestamp_subject": null
+  },
+  "signing_complete": false,
+  "release_published": false,
+  "publisher_identity_verified": false,
+  "user_startup_confirmation": "User reports the managed app opens; this does not certify all corporate policies.",
+  "prepared_at_utc": "2026-12-26T12:44:39.570612+00:00"
+}
