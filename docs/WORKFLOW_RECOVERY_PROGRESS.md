@@ -1,97 +1,45 @@
 # Analysis workflow recovery
 
-Published release: **2.5.2**, independently verified on 3 December 2026.
-Current release branch: `release/2.5.2`; recovered development branch:
-`feature/recover-analysis-workflow`.
+Published release: **2.5.3**, independently verified on 26 December 2026.
+Publication branch: `release/2.5.3-publish-2026-12-26`; application feature branch:
+`fix/managed-portable-storage-2026-12-08`.
 
-## 26 December 2026: latest-version publication requested again
+## 26 December 2026: 2.5.3 published as the latest release
 
-After the unsigned signature result and signing dependency were explained, the
-user again asks to release the latest version. Proceed with the release task,
-explicitly marking Windows publisher signing **UNSIGNED**; signing is a separate
-remaining dependency, not a signed-build claim. Do not replace published bytes
-later to add a signature under the same version.
+The user confirms that the managed app opens and repeats the request to release
+the latest version after signing availability was discussed. Version 2.5.3 is
+now public/final/latest, explicitly **UNSIGNED**, with all four package forms.
+Signing remains a separate dependency; no trusted signature or certificate
+access is claimed. Do not replace published bytes later to add a signature.
 
-Dedicated branch `release/2.5.3-publish-2026-12-26` promotes both existing
-successful native runs from the exact tested source `d2129e7`. It publishes
-ordinary Setup/EXE/folder ZIP plus the exact managed ZIP the user tested,
-matching updater feeds, manual, deployment guide, combined native evidence,
-actual Windows signature report and SHA256SUMS. Original runtime bytes are
-preserved, and upload hashes are verified before final/latest publication.
-All three new promotion tests and seven staging tests passed locally. See
-[the release promotion record](RELEASE_2.5.3.md). Publication is not yet claimed;
-the native publication job, public assets/feeds and source merge must be checked.
+Publication run `51951135390` succeeded. It promoted actual tested native
+artifacts: ordinary run `47989376215` and managed run `47989370972`. The source
+tag is `d2129e7`. The ordinary compiled merge commit `706cf17` has exactly the
+same complete Git tree as that tag, verified through GitHub before promotion.
+The earlier publication attempt `51950784498` stopped on commit-ID mismatch and
+published nothing. Both original reports and the exact runtime byte identities
+are preserved; see [the release record](RELEASE_2.5.3.md).
 
-## 26 December 2026: user-confirmed startup and signed-release preparation
+Independent public verification checked all fourteen asset digest identities,
+eleven downloaded asset byte hashes, the complete managed ZIP CRC/layout and
+bundled manual/guide identities, tag/latest status and all six ordinary update
+feed responses. The public records are in `docs/validation/release-v2.5.3.json`,
+`public-v2.5.3-verification.json` and `windows-signatures-v2.5.3.json`.
+All four project EXEs report NotSigned. Ordinary native tests were 688 total,
+687 passed and one skipped; managed native tests had the same counts, plus two
+full frozen managed self-tests. These were the original successful native
+builds, not a new compilation in the promotion job.
 
-The user confirms that the managed app opens on the affected PC and requests
-Windows signing and release. Treat this as a user startup confirmation, not a
-complete corporate-policy certification or completion of all manual checks.
+PR #4 is merged into main as `53950ba5928660f3abb92adb3a31a81aa940494f`, using a
+merge commit that preserves the native-tested release commit in main history.
+The release merge has no CI-skip marker. All runtime/build/test files match the
+tested source; only release documentation/evidence differs. The automatic main
+workflow is additional validation and cannot replace the already-public version
+because the publisher preserves immutable final releases.
 
-Prepared the managed-only `managed-v2.5.3` draft-release job on dedicated branch
-`release/managed-2.5.3-2026-12-22`. It retrieves the immutable native-tested
-artifact on a Windows runner, verifies source/run identity, outer and inner
-hashes, archive layout and original native-report identity, then uses Windows
-Authenticode inspection on the exact bundled EXE. It stages the unchanged ZIP,
-manual, guide, native evidence, signature/provenance report and checksums in a
-draft. It has no public-publish command, does not overwrite different existing
-assets, and does not alter the ordinary latest release/update feeds.
-
-All seven candidate-provenance/publication-boundary tests passed locally. The
-original application/runtime source is unchanged from native-tested `d2129e7`.
-No trusted signature or public release is claimed. Existing workflows have no
-code-signing step; the connector's attempt to list repository secret names was
-denied with 403, so certificate availability is unknown. A question about the
-company signing service/certificate configuration is pending. Private keys and
-passwords must be supplied through appropriate service/repository settings,
-never chat or committed files. The staging job does not invent a publisher or
-use a self-signed certificate as trusted signing.
-
-The native staging job [51949493299](https://github.com/swarajsuman321-dev/Analizer/actions/runs/51949493299)
-completed successfully on 26 December. All seven staging tests passed on Windows.
-It verified the original artifact and ZIP, then staged six files in the
-[managed draft](https://github.com/swarajsuman321-dev/Analizer/releases/tag/untagged-1ffb44528a50698a0188)
-(release ID `498403598`, target `d2129e7`). API verification confirms the draft
-state and the ZIP's original 156,315,861-byte size and SHA-256. Windows reported
-the bundled EXE as **NotSigned**, with no signer or timestamp certificate. The
-actual report is preserved in
-[candidate-signature evidence](validation/managed-v2.5.3-candidate-signature.json).
-The public latest-release API still returns final `v2.5.2`.
-
-Next: obtain the authorized signing method and publisher identity, sign through
-that provider, rerun checks on the actual signed ZIP and regenerate its
-hashes/evidence before final publication. The user-authorized release remains
-pending that signing dependency. Do not merge the ordinary release branch or
-publish unsigned assets as though signed. No private key/password was requested
-in chat, read from repository secrets or committed.
-
-## 22 December 2026: recovered the managed standalone fix for delivery
-
-The user asked to fix the startup/user-folder failure after the main-branch
-audit. Repository-wide build history revealed that the existing managed 2.5.3
-implementation on `fix/managed-portable-storage-2026-12-08` already provides
-explicit application-local data storage, a denied-folder chooser and visible
-startup exception details. Preserve that implementation and its existing PR #4;
-do not replace it with an independent automatic-fallback storage prototype.
-
-Recovery uses checkpoint `d872eaf`, whose application source is identical to the
-native-tested `d2129e7`; only evidence/progress documents differ. GitHub confirmed
-managed Windows run `47989370972` succeeded and artifact `16136852997` is still
-available until 7 January 2027. Its current size/digest match the saved delivery
-record. The separate ordinary Windows run `47989376215` also now reports success.
-This session reran 20 storage, 14 managed-control and 14 managed-package source
-tests with Qt offscreen: all 48 passed.
-
-The Cloud proxy rejected the artifact-storage HTTPS tunnel with 403, preventing
-a fresh local copy or new byte/CRC check. The original native-tested artifact is
-available through its GitHub download link. Detailed instructions, limits and
-evidence are in [the recovery record](MANAGED_BUILD_RECOVERY_2026-12-22.md).
-No new executable, main merge or public release is claimed by this checkpoint.
-
-Next concrete task: run the recovered managed package on the affected PC, using
-its complete folder and adjacent AnalyzerData or a deliberately selected data
-folder. Capture the actual 2.5.3 exception/log if it still fails. Company policy
-acceptance and native interactive folder-picker validation remain unperformed.
+The release task is complete. Next work is the explicitly documented remaining
+manual platform checks or trusted signing after an authorized provider is made
+available. Signing must use a new version, not replace these runtime assets.
 
 ## 8 December 2026: managed portable data folders (development)
 

@@ -1,50 +1,83 @@
-# Appliance Signal Studio 2.5.3 release promotion
+# Appliance Signal Studio 2.5.3
 
-Status: publication requested on 26 December 2026; the dedicated publication
-workflow must complete before this record claims a public release.
+Published final/latest on 26 December 2026:
+[v2.5.3](https://github.com/swarajsuman321-dev/Analizer/releases/tag/v2.5.3).
 
-The user confirms the managed app opens and again requests the latest release.
-Promote the actual tested Windows builds and explicitly disclose **UNSIGNED**
-publisher status. Trusted signing remains pending an authorized certificate or
-company signing service. A later signed build needs a separately versioned
-release; do not replace these immutable runtime files.
+[PR #4](https://github.com/swarajsuman321-dev/Analizer/pull/4) is merged into main
+as `53950ba5928660f3abb92adb3a31a81aa940494f`. The native-tested release commit
+remains an ancestor of main; runtime/build/test files are unchanged by the
+final release-documentation checkpoints.
 
-## Exact builds
+**Windows publisher signing: UNSIGNED.** All four project entrypoints were
+checked with Windows Authenticode and report NotSigned. Trusted signing needs
+an authorized certificate/service and a separately versioned future release;
+these published runtime bytes must not be replaced.
 
-- Application source: `d2129e71447163c5ed406958bab319b6305e5923`, version 2.5.3.
-- Ordinary native run: `47989376215`, artifact `16137673081`, 444,654,633 bytes,
-  SHA-256 `015ab6ab0978a505be1e0515ada6db09790a9ecfdf2631988f83e23222c7a17c`.
-- Managed native run: `47989370972`, artifact `16136852997`; its saved delivery
-  and native reports are in `docs/validation/managed-v2.5.3-*.json`.
-- Managed ZIP: 156,315,861 bytes, SHA-256
-  `f1e1fdea197505e53444759be5675ee281054ee7db3b87c50d9eb45424d02034`.
+## Downloads
 
-The publication job verifies both successful native runs and artifact/source
-identities, both outer ZIP hashes/CRC, each actual ordinary runtime against its
-native report, the managed ZIP against its original native report and layout,
-and the bundled manual against the release source. It checks all four project
-EXE entrypoints with Windows Authenticode and requires the expected NotSigned
-state before applying the unsigned release label.
+| Edition | Download | Storage/use |
+| --- | --- | --- |
+| Managed standalone | [Managed ZIP](https://github.com/swarajsuman321-dev/Analizer/releases/download/v2.5.3/ApplianceSignalStudio_Managed.zip) | Recommended for the reported corporate-PC case; adjacent AnalyzerData or explicit approved folder. Plugins and self-updates are disabled. |
+| Installed | [Setup](https://github.com/swarajsuman321-dev/Analizer/releases/download/v2.5.3/ApplianceSignalStudio-Setup-2.5.3.exe) | Normal per-user installation and matching installer update feed. |
+| Standalone EXE | [EXE](https://github.com/swarajsuman321-dev/Analizer/releases/download/v2.5.3/ApplianceSignalStudio.exe) | Ordinary onefile edition and its matching update feed. |
+| Standalone folder | [Portable ZIP](https://github.com/swarajsuman321-dev/Analizer/releases/download/v2.5.3/ApplianceSignalStudio_Portable.zip) | Ordinary complete folder edition and its matching ZIP update feed. |
 
-The job prepares all fourteen assets in a draft, verifies uploaded asset
-sizes/SHA-256 through the release API, then marks `v2.5.3` public/final/latest.
-Existing public releases or different existing draft assets cannot be replaced.
-The three ordinary update manifests still point to their matching package
-editions. The managed edition deliberately has no self-update feed.
+Extract managed/portable packages completely into a new folder. Keep the entire
+runtime together. Managed data-folder selection does not relocate executable
+code, alter Windows policy, change system TEMP/TMP or guarantee every Windows/
+third-party component avoids the system drive. Original data is not moved or
+deleted. A custom data location should be retained in an explicit shortcut using
+`--data-dir` for later launches. See [deployment details](MANAGED_DEPLOYMENT.md).
 
-The working managed ZIP is not rebuilt or repacked; its included deployment
-guide retains its development-build wording. The public notes explain the
-promotion. The actual source/native evidence and manual platform limitations
-are retained. User-confirmed startup is not described as complete corporate
-policy certification or native interactive folder-picker coverage.
+## Validation and source provenance
 
-The first promotion attempt stopped before publication on the ordinary report's
-different source commit: that workflow was triggered by pull_request and used a
-synthetic merge commit. Promotion now requires GitHub's actual complete Git tree
-for the compiled commit to equal the managed release source tree exactly. It
-preserves the original ordinary evidence unchanged alongside combined release
-evidence and records both source commits. A different tree remains a hard error.
+[Publication run 51951135390](https://github.com/swarajsuman321-dev/Analizer/actions/runs/51951135390)
+verified both successful native Windows builds and promoted their exact tested
+bytes. The working managed package was not rebuilt or repacked. The user reports
+it now opens on the affected PC; this is not a full corporate-policy certificate.
 
-Four new ordinary-promotion tests and seven existing candidate-provenance/
-publication-boundary tests pass locally. These are release-tool tests; they do
-not replace or inflate the original native test counts.
+- Ordinary native run `47989376215`: 688 source tests, 687 passed and one skipped;
+  all installer, packaged recording and actual application update/recovery gates
+  passed.
+- Managed native run `47989370972`: 688 source tests, 687 passed and one skipped;
+  two complete frozen GUI self-tests passed with adjacent and custom data roots,
+  verifying actual temporary/cache locations and unchanged runtime payloads.
+- Source/release tag: `d2129e71447163c5ed406958bab319b6305e5923`.
+- Ordinary compiled PR merge source: `706cf171934de01f33320d06b18c2ecdc7f17745`.
+  GitHub confirms that both commits have the identical complete Git tree
+  `e15b976bcee683eb60dce8109530a3c30e064f29`. The original ordinary report is
+  preserved as a separate public asset; the combined report records both IDs.
+- The first promotion attempt stopped on that commit-ID difference. It did not
+  publish a release. The corrected gate requires exact full-tree equality;
+  four promotion and seven staging/provenance tests pass.
+
+The native suite is not counted twice as unique tests. Original build dates and
+manual-test limits remain in the evidence. The managed guide inside the ZIP
+retains its development-build wording; the release promotes those verified
+artifact bytes without changing runtime content.
+
+## Independent public verification
+
+GitHub reports v2.5.3 as public, final and latest. The tag resolves to the exact
+managed tested source above. All fourteen release-asset SHA-256 identities match
+the published checksum list/API metadata. Eleven assets were independently
+downloaded and hashed here, including the managed ZIP. Its 2,599 files passed
+CRC/layout verification; the EXE hash and bundled/public manual and guide match.
+The other three runtime identities were checked against the native evidence and
+public asset digests, not described as fresh local downloads.
+
+All three latest and three versioned ordinary updater feeds return 2.5.3 and
+the exact matching binary size/hash/URL. The managed edition intentionally has
+no in-app update feed.
+
+Permanent records:
+
+- [Combined native evidence](validation/release-v2.5.3.json)
+- [Public verification](validation/public-v2.5.3-verification.json)
+- [Actual Windows signature results](validation/windows-signatures-v2.5.3.json)
+
+Published assets include checksums, all three manifests, both original native
+evidence records, combined evidence, signature results, the manual and managed
+deployment instructions. Five manual platform checks and native interactive
+folder-picker coverage remain unperformed. A future trusted signed build needs
+a new version rather than replacing v2.5.3 downloads.
