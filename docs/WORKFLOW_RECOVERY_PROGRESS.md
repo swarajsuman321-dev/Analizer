@@ -4,6 +4,37 @@ Published release: **2.5.2**, independently verified on 3 December 2026.
 Current release branch: `release/2.5.2`; recovered development branch:
 `feature/recover-analysis-workflow`.
 
+## 22 December 2026: user-confirmed startup and signed-release preparation
+
+The user confirms that the managed app opens on the affected PC and requests
+Windows signing and release. Treat this as a user startup confirmation, not a
+complete corporate-policy certification or completion of all manual checks.
+
+Prepared the managed-only `managed-v2.5.3` draft-release job on dedicated branch
+`release/managed-2.5.3-2026-12-22`. It retrieves the immutable native-tested
+artifact on a Windows runner, verifies source/run identity, outer and inner
+hashes, archive layout and original native-report identity, then uses Windows
+Authenticode inspection on the exact bundled EXE. It stages the unchanged ZIP,
+manual, guide, native evidence, signature/provenance report and checksums in a
+draft. It has no public-publish command, does not overwrite different existing
+assets, and does not alter the ordinary latest release/update feeds.
+
+All seven candidate-provenance/publication-boundary tests passed locally. The
+original application/runtime source is unchanged from native-tested `d2129e7`.
+No trusted signature or public release is claimed. Existing workflows have no
+code-signing step; the connector's attempt to list repository secret names was
+denied with 403, so certificate availability is unknown. A question about the
+company signing service/certificate configuration is pending. Private keys and
+passwords must be supplied through appropriate service/repository settings,
+never chat or committed files. The staging job does not invent a publisher or
+use a self-signed certificate as trusted signing.
+
+Next: verify the draft job/result, obtain the authorized signing method and
+publisher identity, sign through that provider, rerun checks on the actual
+signed ZIP and regenerate its hashes/evidence before final publication. The
+user-authorized release remains pending that signing dependency. Do not merge
+the ordinary release branch or publish unsigned assets as though signed.
+
 ## 22 December 2026: recovered the managed standalone fix for delivery
 
 The user asked to fix the startup/user-folder failure after the main-branch

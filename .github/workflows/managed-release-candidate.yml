@@ -1,0 +1,40 @@
+name: Prepare managed 2.5.3 release draft
+on:
+  push:
+    branches: [release/managed-2.5.3-2026-12-22]
+    paths-ignore:
+      - 'docs/WORKFLOW_RECOVERY_PROGRESS.md'
+      - 'docs/validation/**'
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: managed-release-candidate
+  cancel-in-progress: false
+jobs:
+  prepare-draft:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    env:
+      PYTHONUTF8: '1'
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          architecture: x64
+      - name: Check candidate provenance and publication boundaries
+        run: python -m unittest discover -s tests -p test_managed_release.py -v
+      - name: Verify exact tested package, inspect Authenticode and stage draft
+        run: python scripts/prepare_managed_release.py
+      - name: Preserve candidate inspection evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: managed-release-candidate-${{ github.run_id }}
+          path: |
+            build/managed-release-candidate/assets/*
+            build/managed-release-candidate/release-notes.md
+          if-no-files-found: warn
+          retention-days: 30
