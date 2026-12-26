@@ -1,8 +1,40 @@
 # Analysis workflow recovery
 
-Published release: **2.5.2**, independently verified on 3 December 2026.
-Current release branch: `release/2.5.2`; recovered development branch:
-`feature/recover-analysis-workflow`.
+Published release: **2.5.3**, independently verified on 26 December 2026.
+Publication branch: `release/2.5.3-publish-2026-12-26`; application feature branch:
+`fix/managed-portable-storage-2026-12-08`.
+
+## 26 December 2026: 2.5.3 published as the latest release
+
+The user confirms that the managed app opens and repeats the request to release
+the latest version after signing availability was discussed. Version 2.5.3 is
+now public/final/latest, explicitly **UNSIGNED**, with all four package forms.
+Signing remains a separate dependency; no trusted signature or certificate
+access is claimed. Do not replace published bytes later to add a signature.
+
+Publication run `51951135390` succeeded. It promoted actual tested native
+artifacts: ordinary run `47989376215` and managed run `47989370972`. The source
+tag is `d2129e7`. The ordinary compiled merge commit `706cf17` has exactly the
+same complete Git tree as that tag, verified through GitHub before promotion.
+The earlier publication attempt `51950784498` stopped on commit-ID mismatch and
+published nothing. Both original reports and the exact runtime byte identities
+are preserved; see [the release record](RELEASE_2.5.3.md).
+
+Independent public verification checked all fourteen asset digest identities,
+eleven downloaded asset byte hashes, the complete managed ZIP CRC/layout and
+bundled manual/guide identities, tag/latest status and all six ordinary update
+feed responses. The public records are in `docs/validation/release-v2.5.3.json`,
+`public-v2.5.3-verification.json` and `windows-signatures-v2.5.3.json`.
+All four project EXEs report NotSigned. Ordinary native tests were 688 total,
+687 passed and one skipped; managed native tests had the same counts, plus two
+full frozen managed self-tests. These were the original successful native
+builds, not a new compilation in the promotion job.
+
+Only release documentation/evidence is added after the tested application
+checkpoint. The next source step is merging PR #4 without changing runtime code;
+the actual release merge commit must not inherit a CI-skip marker from this
+documentation checkpoint. Remaining manual checks and trusted signing remain
+documented, rather than being inferred from the user's successful startup.
 
 ## 8 December 2026: managed portable data folders (development)
 

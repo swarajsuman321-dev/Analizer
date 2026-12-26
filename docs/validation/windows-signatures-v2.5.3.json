@@ -1,0 +1,29 @@
+{
+  "version": "2.5.3",
+  "source_commit": "d2129e71447163c5ed406958bab319b6305e5923",
+  "platform": "native Windows Get-AuthenticodeSignature",
+  "executables": {
+    "standalone-onefile": {
+      "status": "NotSigned",
+      "signer_subject": null,
+      "signer_thumbprint": null
+    },
+    "installed-setup": {
+      "status": "NotSigned",
+      "signer_subject": null,
+      "signer_thumbprint": null
+    },
+    "standalone-folder": {
+      "status": "NotSigned",
+      "signer_subject": null,
+      "signer_thumbprint": null
+    },
+    "managed-folder": {
+      "status": "NotSigned",
+      "signer_subject": null,
+      "signer_thumbprint": null
+    }
+  },
+  "classification": "UNSIGNED",
+  "checked_at_utc": "2026-12-26T13:00:17.819009+00:00"
+}
