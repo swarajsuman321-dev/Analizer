@@ -4,6 +4,24 @@ Published release: **2.5.2**, independently verified on 3 December 2026.
 Current release branch: `release/2.5.2`; recovered development branch:
 `feature/recover-analysis-workflow`.
 
+## 26 December 2026: latest-version publication requested again
+
+After the unsigned signature result and signing dependency were explained, the
+user again asks to release the latest version. Proceed with the release task,
+explicitly marking Windows publisher signing **UNSIGNED**; signing is a separate
+remaining dependency, not a signed-build claim. Do not replace published bytes
+later to add a signature under the same version.
+
+Dedicated branch `release/2.5.3-publish-2026-12-26` promotes both existing
+successful native runs from the exact tested source `d2129e7`. It publishes
+ordinary Setup/EXE/folder ZIP plus the exact managed ZIP the user tested,
+matching updater feeds, manual, deployment guide, combined native evidence,
+actual Windows signature report and SHA256SUMS. Original runtime bytes are
+preserved, and upload hashes are verified before final/latest publication.
+All three new promotion tests and seven staging tests passed locally. See
+[the release promotion record](RELEASE_2.5.3.md). Publication is not yet claimed;
+the native publication job, public assets/feeds and source merge must be checked.
+
 ## 26 December 2026: user-confirmed startup and signed-release preparation
 
 The user confirms that the managed app opens on the affected PC and requests

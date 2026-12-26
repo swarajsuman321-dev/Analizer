@@ -1,0 +1,44 @@
+name: Publish tested 2.5.3 release
+on:
+  push:
+    branches: [release/2.5.3-publish-2026-12-26]
+    paths-ignore:
+      - 'docs/**'
+      - 'README.md'
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: publish-tested-v2.5.3
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    env:
+      PYTHONUTF8: '1'
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify promotion safety tests
+        run: |
+          python -m unittest discover -s tests -p test_managed_release.py -v
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m unittest discover -s tests -p test_publish_2_5_3.py -v
+          exit $LASTEXITCODE
+      - name: Verify and publish the exact native-tested builds as unsigned
+        run: python scripts/publish_2_5_3.py
+      - name: Preserve promotion evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-2.5.3-promotion-${{ github.run_id }}
+          path: |
+            dist/*json
+            dist/SHA256SUMS.txt
+            build/release-2.5.3.md
+          if-no-files-found: warn
+          retention-days: 30
