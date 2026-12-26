@@ -30,11 +30,16 @@ All four project EXEs report NotSigned. Ordinary native tests were 688 total,
 full frozen managed self-tests. These were the original successful native
 builds, not a new compilation in the promotion job.
 
-Only release documentation/evidence is added after the tested application
-checkpoint. The next source step is merging PR #4 without changing runtime code;
-the actual release merge commit must not inherit a CI-skip marker from this
-documentation checkpoint. Remaining manual checks and trusted signing remain
-documented, rather than being inferred from the user's successful startup.
+PR #4 is merged into main as `53950ba5928660f3abb92adb3a31a81aa940494f`, using a
+merge commit that preserves the native-tested release commit in main history.
+The release merge has no CI-skip marker. All runtime/build/test files match the
+tested source; only release documentation/evidence differs. The automatic main
+workflow is additional validation and cannot replace the already-public version
+because the publisher preserves immutable final releases.
+
+The release task is complete. Next work is the explicitly documented remaining
+manual platform checks or trusted signing after an authorized provider is made
+available. Signing must use a new version, not replace these runtime assets.
 
 ## 8 December 2026: managed portable data folders (development)
 

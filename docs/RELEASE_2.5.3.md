@@ -3,6 +3,11 @@
 Published final/latest on 26 December 2026:
 [v2.5.3](https://github.com/swarajsuman321-dev/Analizer/releases/tag/v2.5.3).
 
+[PR #4](https://github.com/swarajsuman321-dev/Analizer/pull/4) is merged into main
+as `53950ba5928660f3abb92adb3a31a81aa940494f`. The native-tested release commit
+remains an ancestor of main; runtime/build/test files are unchanged by the
+final release-documentation checkpoints.
+
 **Windows publisher signing: UNSIGNED.** All four project entrypoints were
 checked with Windows Authenticode and report NotSigned. Trusted signing needs
 an authorized certificate/service and a separately versioned future release;
