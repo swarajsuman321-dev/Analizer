@@ -30,7 +30,16 @@ jobs:
           python -m unittest discover -s tests -p test_publish_2_5_3.py -v
           exit $LASTEXITCODE
       - name: Verify and publish the exact native-tested builds as unsigned
-        run: python scripts/publish_2_5_3.py
+        run: |
+          $output = & python scripts/publish_2_5_3.py 2>&1
+          $code = $LASTEXITCODE
+          $output | Write-Output
+          if ($code -ne 0) {
+            $tail = (($output | Select-Object -Last 22) -join "`n")
+            $tail = $tail.Replace('%', '%25').Replace("`r", '%0D').Replace("`n", '%0A')
+            Write-Output "::error title=Release promotion failed::$tail"
+          }
+          exit $code
       - name: Preserve promotion evidence
         if: always()
         uses: actions/upload-artifact@v4

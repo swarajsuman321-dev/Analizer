@@ -4,6 +4,7 @@ from datetime import datetime, timezone
 import json
 import os
 from pathlib import Path
+import re
 import shutil
 import subprocess
 import sys
@@ -41,10 +42,22 @@ def verify_ordinary_origin(run, artifact):
         raise ValueError('Ordinary artifact identity differs from verified native provenance')
 
 
-def verify_ordinary_evidence(report, directory):
-    if (report.get('version') != VERSION or report.get('source_commit') != SOURCE
+def verify_source_equivalence(compiled_source, fetch_commit):
+    if not isinstance(compiled_source, str) or not re.fullmatch(r'[0-9a-f]{40}', compiled_source):
+        raise ValueError('Native evidence has no exact compiled source commit')
+    released = fetch_commit(SOURCE)['tree']['sha']
+    compiled = fetch_commit(compiled_source)['tree']['sha']
+    if not re.fullmatch(r'[0-9a-f]{40}', released) or compiled != released:
+        raise ValueError('Native compiled source and release source have different complete Git trees')
+    return {'release_source_commit': SOURCE, 'ordinary_compiled_source_commit': compiled_source,
+            'identical_complete_git_tree': released}
+
+
+def verify_ordinary_evidence(report, directory, *, compiled_source=SOURCE):
+    if (report.get('version') != VERSION or report.get('source_commit') != compiled_source
             or report.get('native_gate_reports_passed') is not True):
-        raise ValueError('Native evidence does not establish this release/source')
+        raise ValueError('Native evidence does not establish this release/source: '
+                         + repr({key: report.get(key) for key in ('version', 'source_commit', 'native_gate_reports_passed')}))
     units = report.get('native_unit_tests', {})
     if units.get('status') != 'passed' or units.get('tests_run', 0) <= 0 or units.get('expected_failures', 0):
         raise ValueError('Complete native source suite did not pass')
@@ -133,7 +146,12 @@ def main():
         for name in [*ORDINARY_FILES.values(), evidence_path.name]:
             extract_named(archive, name, directory / name)
     ordinary_report = json.loads(evidence_path.read_text(encoding='utf-8-sig'))
-    verify_ordinary_evidence(ordinary_report, directory)
+    equivalence = verify_source_equivalence(ordinary_report.get('source_commit'),
+                                           lambda sha: get(f'git/commits/{sha}'))
+    verify_ordinary_evidence(ordinary_report, directory,
+                             compiled_source=equivalence['ordinary_compiled_source_commit'])
+    original_ordinary = directory / f'ordinary-native-validation-v{VERSION}.json'
+    shutil.copyfile(evidence_path, original_ordinary)
     outer_managed = build / 'managed-artifact.zip'
     download_artifact(managed.ARTIFACT_ID, outer_managed)
     package, managed_report = managed.extract_candidate(outer_managed, directory)
@@ -163,11 +181,14 @@ def main():
         raise ValueError('Bundled manual differs from the release source')
     shutil.copyfile(ROOT / 'docs/MANAGED_DEPLOYMENT.md', directory / 'MANAGED_DEPLOYMENT.md')
     combined = copy.deepcopy(ordinary_report)
+    combined['source_commit'] = SOURCE
+    combined['ordinary_native_source_commit'] = ordinary_report['source_commit']
     combined['artifacts']['managed-folder'] = {'filename': package.name,
         'bytes': package.stat().st_size, 'sha256': managed.digest(package)}
     combined['managed_native_gate'] = managed_report
     combined['code_signing'] = {'classification': 'UNSIGNED', 'signature_report': signature_file.name}
     combined['release_promotion'] = {'ordinary_run': ORDINARY_RUN, 'managed_run': managed.RUN_ID,
+        'source_equivalence': equivalence, 'original_ordinary_evidence': original_ordinary.name,
         'exact_tested_runtime_bytes_preserved': True,
         'user_startup_confirmation': 'User reports the managed package opens.',
         'promoted_at_utc': datetime.now(timezone.utc).isoformat()}
@@ -180,7 +201,7 @@ def main():
     notes.write_text(text, encoding='utf-8')
     assets = [directory / name for name in [*ORDINARY_FILES.values(), package.name,
         'update.json', 'zip-update.json', 'installer-update.json', evidence_path.name,
-        managed_evidence.name, signature_file.name, manual.name, 'MANAGED_DEPLOYMENT.md']]
+        managed_evidence.name, original_ordinary.name, signature_file.name, manual.name, 'MANAGED_DEPLOYMENT.md']]
     sums = directory / 'SHA256SUMS.txt'
     sums.write_text(''.join(f'{managed.digest(path)}  {path.name}\n' for path in assets), encoding='utf-8')
     assets.append(sums)

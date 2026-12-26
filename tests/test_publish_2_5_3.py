@@ -7,6 +7,18 @@ from scripts import publish_2_5_3 as release
 
 
 class ReleasePromotionTests(unittest.TestCase):
+    def test_pr_merge_commit_is_accepted_only_with_identical_complete_git_tree(self):
+        compiled='b'*40
+        tree='c'*40
+        def same(sha):return {'tree':{'sha':tree}}
+        proof=release.verify_source_equivalence(compiled,same)
+        self.assertEqual(proof['ordinary_compiled_source_commit'],compiled)
+        self.assertEqual(proof['release_source_commit'],release.SOURCE)
+        self.assertEqual(proof['identical_complete_git_tree'],tree)
+        def different(sha):return {'tree':{'sha':tree if sha==release.SOURCE else 'd'*40}}
+        with self.assertRaises(ValueError):release.verify_source_equivalence(compiled,different)
+        with self.assertRaises(ValueError):release.verify_source_equivalence('main',same)
+
     def test_native_ordinary_source_and_artifact_identity_are_required(self):
         run={'status':'completed','conclusion':'success','head_sha':release.SOURCE}
         artifact={'id':release.ORDINARY_ARTIFACT,'expired':False,

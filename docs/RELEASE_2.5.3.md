@@ -26,7 +26,7 @@ and the bundled manual against the release source. It checks all four project
 EXE entrypoints with Windows Authenticode and requires the expected NotSigned
 state before applying the unsigned release label.
 
-The job prepares all thirteen assets in a draft, verifies uploaded asset
+The job prepares all fourteen assets in a draft, verifies uploaded asset
 sizes/SHA-256 through the release API, then marks `v2.5.3` public/final/latest.
 Existing public releases or different existing draft assets cannot be replaced.
 The three ordinary update manifests still point to their matching package
@@ -38,6 +38,13 @@ promotion. The actual source/native evidence and manual platform limitations
 are retained. User-confirmed startup is not described as complete corporate
 policy certification or native interactive folder-picker coverage.
 
-Three new ordinary-promotion tests and seven existing candidate-provenance/
+The first promotion attempt stopped before publication on the ordinary report's
+different source commit: that workflow was triggered by pull_request and used a
+synthetic merge commit. Promotion now requires GitHub's actual complete Git tree
+for the compiled commit to equal the managed release source tree exactly. It
+preserves the original ordinary evidence unchanged alongside combined release
+evidence and records both source commits. A different tree remains a hard error.
+
+Four new ordinary-promotion tests and seven existing candidate-provenance/
 publication-boundary tests pass locally. These are release-tool tests; they do
 not replace or inflate the original native test counts.
