@@ -23,10 +23,14 @@ analysis = Analysis(
                    'scipy.signal', 'PySide6.QtSvg', 'pyqtgraph'],
     hookspath=[],
     hooksconfig={'matplotlib': {'backends': ['Agg', 'svg', 'pdf', 'QtAgg']}},
-    runtime_hooks=[],
+    runtime_hooks=[str(project / 'rthooks' / 'pyi_rth_storage.py')],
     excludes=['tkinter', '_tkinter', 'app_legacy', 'app_telemetry', 'app_patches', 'app_zoom', 'PyQt5', 'PyQt6', 'PySide2', 'IPython', 'jupyter', 'pytest'],
     noarchive=False,
 )
+# Our data-cache hook preserves the ordinary isolated cache, but defers cache
+# creation for managed/app-local storage until its folder is selected. Remove
+# the built-in hook that would otherwise create a second cache under OS TEMP.
+analysis.scripts = [entry for entry in analysis.scripts if entry[0] != 'pyi_rth_mplconfig']
 for module_name, *_ in analysis.pure:
     if module_name.split('.')[0] in {'tkinter', 'app_legacy', 'app_telemetry', 'app_patches', 'app_zoom', 'app_plotter', 'app_image_analysis'}:
         raise RuntimeError(f'Obsolete frontend module found in bundle: {module_name}')

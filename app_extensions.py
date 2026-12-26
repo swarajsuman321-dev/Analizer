@@ -10,6 +10,15 @@ from pathlib import Path
 import sys
 from app_support import atomic_output
 
+MANAGED_EXTENSION_MESSAGE = 'Python extensions are disabled in managed mode. Contact your IT administrator.'
+
+
+def require_extensions():
+    """The managed data directory is never a source of executable plugins."""
+    from app_storage import managed_mode
+    if managed_mode():
+        raise PermissionError(MANAGED_EXTENSION_MESSAGE)
+
 
 class PluginManager:
     def __init__(self,directory=None):
@@ -26,9 +35,12 @@ class PluginManager:
         return isinstance(name,str) and name.lower().endswith('.py') and Path(name).name==name and '/' not in name and '\\' not in name
 
     def files(self):
+        from app_storage import managed_mode
+        if managed_mode():return []
         return sorted(p.name for p in self.directory.iterdir() if p.is_file() and self.valid_name(p.name)) if self.directory.exists() else []
 
     def save_states(self,states):
+        require_extensions()
         self.directory.mkdir(parents=True,exist_ok=True)
         with atomic_output(self.config) as temporary:Path(temporary).write_text(json.dumps(states,indent=2),encoding='utf-8')
         self.patch_states=states
@@ -38,6 +50,10 @@ class PluginManager:
         for name,module in self._loaded_modules.items():
             if sys.modules.get(name) is module:sys.modules.pop(name,None)
         self._loaded_modules.clear();self.patch_errors.clear();self.patch_descriptions.clear()
+        self.patch_states={}
+        from app_storage import managed_mode
+        if managed_mode():
+            return self.patch_errors
         states=json.loads(self.config.read_text(encoding='utf-8')) if self.config.exists() else {}
         if not isinstance(states,dict) or any(not self.valid_name(k) or not isinstance(v,bool) for k,v in states.items()):
             raise ValueError('Plugin settings must map Python filenames to true or false; no plugins were loaded')
@@ -47,6 +63,7 @@ class PluginManager:
         return self.patch_errors
 
     def install(self,path):
+        require_extensions()
         path=Path(path);name=path.name
         if not self.valid_name(name):raise ValueError('Choose a .py extension')
         content=path.read_bytes();compile(content,str(path),'exec')
@@ -64,10 +81,12 @@ class PluginManager:
         if name in self.patch_errors:raise ValueError(self.patch_errors[name])
 
     def set_enabled(self,name,enabled):
+        require_extensions()
         if name not in self.files():raise ValueError('Extension not found')
         self.save_states({**self.patch_states,name:bool(enabled)});self.reload()
 
     def remove(self,name):
+        require_extensions()
         if not self.valid_name(name) or name not in self.files():raise ValueError('Extension not found')
         content=(self.directory/name).read_bytes();states=dict(self.patch_states)
         try:
@@ -78,6 +97,7 @@ class PluginManager:
         self.reload()
 
     def _apply_patch(self, filepath):
+        require_extensions()
         filename = os.path.basename(filepath)
         original_kpi, original_plot, original_sync = self.custom_kpi_hooks, self.custom_plot_hooks, self.custom_sync_hooks
         before_kpi, before_plot, before_sync = list(original_kpi), list(original_plot), dict(original_sync)

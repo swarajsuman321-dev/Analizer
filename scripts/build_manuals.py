@@ -30,6 +30,9 @@ NOTES['2.5.1']='CSV time detection now recognizes a UTF-8 encoding marker and su
 NOTES['2.5.2']='Fresh imports recognize the Chinese time heading 时间, including its encoding marker, and use the recorded timestamps instead of sample numbers. Encoding markers and whitespace are handled consistently across separate date/time columns and known simulator time headings. A numeric calendar date paired with a clock is interpreted as a timestamp rather than elapsed seconds. When automatic table import cannot identify a clock, choose its source time column and units or explicitly keep sample numbers before the recording is added. Timestamp precision, duplicate times, unequal intervals, gaps, source rows and original text are preserved; no sampling rate is guessed. Restored workspaces retain their saved coordinates. Packaged smoke checks exercise fresh timestamp import, workspace restoration and another fresh import with empty settings.'
 
 
+NOTES['2.5.3']='Development update: a separate managed folder package keeps its Python runtime beside the app and stores application data under AnalyzerData, with Temp, cache, settings, output and logs subfolders. A custom approved data folder can be selected when the default is unavailable. Managed mode disables executable plugins and in-app updates and preserves office security controls. Ordinary update helpers respect PowerShell policy and acknowledge readiness before the running application closes. This package still requires IT approval wherever application control blocks its EXE or DLLs.'
+
+
 def generate(versions=None):
     source=(ROOT/'manuals/feature-guide.md').read_text(encoding='utf-8')
     parts=re.split(r'^## (.+) \| (\d+\.\d+\.\d+)\n',source,flags=re.M)
@@ -168,6 +171,15 @@ def generate(versions=None):
                     body='\nUse **Align Program Starts** to confirm program time zero for each recording, then select channels and choose **Compare Signals**. Two cross-recording parameters use the existing pair report; three or more selections open a reference/candidate review. **Compare more signals** also opens that chooser. Each candidate is compared with the explicit reference; incompatible units remain unavailable with a reason. Confirmed actuators receive pairwise ON-overlap analysis. Across different runs, overlap describes timing similarity, not physical simultaneous operation. PDF, Excel and JSON share the computed results; original samples and complete difference/event evidence remain in companions. No acceptance limit, phase meaning or program start is guessed.\n\n'
                 if title=='Report Details & Conclusions':
                     body+='\nCursor guides are hidden in exported plots by default. Enable **Include cursor lines and markers in exported plots** to include them. Times and interval statistics remain in reports; on-screen cursors are unchanged. Save the workspace to retain this preference.\n\n'
+            if number>=(2,5,3):
+                if title=='Output folder and stored files':
+                    body='\n**Managed folder package:** application data defaults to **AnalyzerData** beside the EXE. It contains **Temp**, **cache**, **settings**, **output** and **logs**. An explicit approved **--data-dir** selects a different root. If the default cannot be written, the startup chooser explains the error and asks for an approved location; cancellation exits. A failed or disconnected chosen location never silently falls back to a profile folder. See Managed application data and temporary files below.\n\n**Ordinary editions without a selected data root:**\n'+body
+                if title in ('Updates and recovery','Updates on managed networks and offline import','Installed and standalone updates together','Quiet installed-app updates'):
+                    body='\n**Managed mode:** updates are deployed by IT. Online checks, downloads, offline update import and automatic installation are disabled. The instructions below apply to ordinary editions. PowerShell policy remains in force; an unavailable or blocked helper leaves the current application running.\n'+body
+                if title=='Extensions':
+                    body='\n**Managed mode:** executable Python plugins are disabled, including automatic loading from an existing data folder. The extension instructions below apply to ordinary editions.\n'+body
+                if title=='Legacy configurations and installation lifecycle':
+                    body='\nAn explicit or managed data root does not automatically scan other installations or copy prior settings/plugins. Existing data stays where it is. Explicitly open saved workspaces or import compatible presets when required. The discovery behavior below applies to ordinary editions without a selected data root.\n'+body
             text+=f'## {title}\n' +body.replace('{{DEFAULT_VIEW}}',default)
         (ROOT/f'manuals/v{version}.md').write_text(text,encoding='utf-8')
 

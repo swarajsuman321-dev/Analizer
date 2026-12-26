@@ -107,14 +107,20 @@ def self_test():
 
 
 def startup_error(details):
-    base = Path(os.environ.get('LOCALAPPDATA', str(Path.home()))) / 'ApplianceSignalStudio'
+    from app_storage import data_directory, data_subdirectory, storage_requested_early
     try:
+        if data_directory() is not None:
+            base = data_subdirectory('logs')
+        elif storage_requested_early():
+            raise OSError('No writable managed data folder is available.')
+        else:
+            base = Path(os.environ.get('LOCALAPPDATA', str(Path.home()))) / 'ApplianceSignalStudio'
         base.mkdir(parents=True,exist_ok=True)
         log = base / 'startup-error.log'
         log.write_text(details,encoding='utf-8')
         message = f'The analyzer could not start. Details are saved in:\n{log}'
     except OSError:
-        message = 'The analyzer could not start. Run the diagnostic build for details.'
+        message = 'The analyzer could not start. No fallback log was written.\n\n' + details[-2500:]
     if sys.platform == 'win32':
         import ctypes
         ctypes.windll.user32.MessageBoxW(None,message,'Appliance Signal Studio',0x10)
@@ -132,8 +138,28 @@ def entry_main():
     parser.add_argument('--report',type=Path)
     parser.add_argument('--restore',type=Path,help='Restore a recovery workspace after an update')
     parser.add_argument('--update-request',type=Path,help=argparse.SUPPRESS)
+    parser.add_argument('--managed',action='store_true',help='Use app-local data with IT-managed updates and no plugins')
+    parser.add_argument('--data-dir',type=Path,help='Approved absolute folder for application data and temporary files')
+    parser.add_argument('--choose-data-dir',action='store_true',help='Choose an approved application data folder before opening')
     args = parser.parse_args()
     report = args.report.resolve() if args.report else None
+    diagnostic = args.self_test or args.installation_check or args.acceptance_check
+    try:
+        from app_storage import configure_storage
+        if not configure_storage(args.data_dir,managed=args.managed,choose=args.choose_data_dir,
+                                 interactive=not diagnostic):
+            return 0
+    except Exception:
+        details = traceback.format_exc()
+        if diagnostic:
+            if report:
+                report.parent.mkdir(parents=True,exist_ok=True)
+                report.write_text(json.dumps({'ok':False,'error':details},indent=2),encoding='utf-8')
+            elif sys.stderr is not None:
+                print(details,file=sys.stderr)
+        else:
+            startup_error(details)
+        return 1
     if args.self_test or args.installation_check or args.acceptance_check:
         try:
             if args.acceptance_check:
@@ -146,6 +172,8 @@ def entry_main():
                 result = self_test()
         except Exception:
             result = {'ok':False,'error':traceback.format_exc()}
+        from app_storage import storage_diagnostics
+        result.update(storage_diagnostics())
         if report:
             report.parent.mkdir(parents=True,exist_ok=True)
             report.write_text(json.dumps(result,indent=2),encoding='utf-8')

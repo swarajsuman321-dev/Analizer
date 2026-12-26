@@ -46,7 +46,8 @@ class StudioTools(QtCore.QObject):
         self.play_timer=QtCore.QTimer(self);self.play_timer.setInterval(50);self.play_timer.timeout.connect(self.tick)
         self.play_context=None;self.pending_preset=None
         self.build_menu();self.refresh_sync()
-        if self.plugins.config.exists():
+        from app_storage import managed_mode
+        if not managed_mode() and self.plugins.config.exists():
             try:self.plugins.reload();self.refresh_sync()
             except Exception as exc:window.statusBar().showMessage(f'Extensions could not load: {exc}')
 
@@ -75,6 +76,14 @@ class StudioTools(QtCore.QObject):
                 shortcut={'Back':'Alt+Left','Forward':'Alt+Right','Zoom in':'Ctrl+=','Zoom out':'Ctrl+-','Fit':'Ctrl+0','Pan':'Ctrl+4','Zoom X':'Ctrl+1','Zoom Y':'Ctrl+2','Zoom XY':'Ctrl+3','Lock cursors to channel…':'Ctrl+L'}.get(text)
                 if shortcut:action.setShortcut(shortcut)
                 if not command:action.triggered.connect(lambda checked=False,f=fn:w.guard(f))
+
+        from app_storage import managed_mode
+        if managed_mode():
+            from app_extensions import MANAGED_EXTENSION_MESSAGE
+            for action in self.submenus['Extensions'].actions():
+                action.setEnabled(False);action.setToolTip(MANAGED_EXTENSION_MESSAGE)
+            explanation=self.submenus['Extensions'].addAction('Extensions are disabled in managed mode')
+            explanation.setEnabled(False);explanation.setToolTip(MANAGED_EXTENSION_MESSAGE)
 
         self._navigation_menu_owner=w.active_workspace
         w.tabs.currentChanged.connect(self.sync_navigation_menu)
@@ -544,6 +553,8 @@ class StudioTools(QtCore.QObject):
         if path:render_report(path,self.window.store,self.window.active_workspace.state(),title=self.options['title'])
 
     def extensions_dialog(self):
+        from app_extensions import require_extensions
+        require_extensions()
         self.window.mutate();dialog,layout=self.dialog('Extensions')
         add_help(layout,'Python extensions run local code and use register_patch(manager). Install only extensions you trust. Extension files and any loading errors remain visible in the table.')
         table=QtWidgets.QTableWidget(0,3);table.setHorizontalHeaderLabels(['Enabled','File','Description / error']);layout.addWidget(table)
@@ -570,6 +581,8 @@ class StudioTools(QtCore.QObject):
         refresh();dialog.show();return dialog
 
     def plugin_plots(self):
+        from app_extensions import require_extensions
+        require_extensions()
         if not self.plugins.custom_plot_hooks:raise ValueError('No plot extensions are enabled')
         frame=next((d.frame for d in reversed(list(self.window.store.datasets.values())) if d.frame.attrs.get('studio_sheet')=='Synchronized_Series'),None)
         if frame is None:raise ValueError('Align a recording before running plot extensions')

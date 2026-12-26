@@ -5,6 +5,9 @@ import sys
 
 
 def output_directory():
+    from app_storage import data_directory, data_subdirectory
+    if data_directory() is not None:
+        return data_subdirectory('output')
     override=os.environ.get('ANALIZER_OUTPUT_DIR')
     base=Path(sys.executable).resolve().parent if getattr(sys,'frozen',False) else Path(__file__).resolve().parent
     from app_installation import installed_root

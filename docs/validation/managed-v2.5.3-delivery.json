@@ -1,0 +1,39 @@
+{
+  "source_commit": "d2129e71447163c5ed406958bab319b6305e5923",
+  "workflow_run": 47989370972,
+  "artifact_id": 16136852997,
+  "artifact_sha256": "5fc104637d1cdc07e5ef502611866b0a0f105bd40a65423215abe1c236f23651",
+  "artifact_bytes": 155259049,
+  "delivery_file": "ApplianceSignalStudio_Managed_2.5.3_Development.zip",
+  "archive": {
+    "files": 2599,
+    "bytes": 156315861,
+    "sha256": "f1e1fdea197505e53444759be5675ee281054ee7db3b87c50d9eb45424d02034"
+  },
+  "runtime_files": {
+    "ApplianceSignalStudio/ApplianceSignalStudio.exe": {
+      "bytes": 20244913,
+      "sha256": "478af24d6a8de2b5d01c0f776cdcbb683a46b900758895b782df6db51596de38"
+    },
+    "ApplianceSignalStudio/_internal/python312.dll": {
+      "bytes": 6945272,
+      "sha256": "9a0e3435aaa680d868150f87ab3e388ad2eebc22f87e036155c7b4eda8cd2120"
+    }
+  },
+  "archive_crc_layout_and_native_hash_verified": true,
+  "packaged_instructions_match_source": true,
+  "office_policy_validated": false,
+  "checked_at_utc": "2026-12-08T05:04:40.578420+00:00",
+  "workflow_url": "https://github.com/swarajsuman321-dev/Analizer/actions/runs/47989370972",
+  "artifact_url": "https://github.com/swarajsuman321-dev/Analizer/actions/runs/47989370972/artifacts/16136852997",
+  "native_source_suite": {
+    "tests": 688,
+    "passed": 687,
+    "skipped": 1,
+    "failures": 0,
+    "errors": 0,
+    "seconds": 517.838
+  },
+  "classification": "DEVELOPMENT",
+  "release_published": false
+}

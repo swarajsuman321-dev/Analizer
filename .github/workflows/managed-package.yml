@@ -1,0 +1,67 @@
+name: Managed Windows DEVELOPMENT package
+on:
+  push:
+    branches: [fix/managed-portable-storage-2026-12-08]
+    paths-ignore:
+      - 'README.md'
+      - 'AGENTS.md'
+      - 'docs/WORKFLOW_RECOVERY_PROGRESS.md'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: managed-development-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  managed-development:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    env:
+      PYTHONUTF8: '1'
+      PYTHONIOENCODING: utf-8
+      PYTHONFAULTHANDLER: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          architecture: x64
+          cache: pip
+          cache-dependency-path: requirements-build.txt
+      - name: Prepare native build environment
+        shell: pwsh
+        run: |
+          python -m venv .venv-exe
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          .venv-exe\Scripts\python.exe -m pip install --only-binary=:all: -r requirements-build.txt
+          exit $LASTEXITCODE
+      - name: Run complete source suite and managed frozen self-tests
+        shell: pwsh
+        run: |
+          .venv-exe\Scripts\python.exe build_exe.py --mode managed --skip-install
+          exit $LASTEXITCODE
+      - name: Upload checked managed DEVELOPMENT package
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ApplianceSignalStudio-MANAGED-DEVELOPMENT-${{ github.run_id }}
+          path: |
+            dist/ApplianceSignalStudio_Managed.zip
+            build/managed-validation/managed-validation.json
+            docs/MANAGED_DEPLOYMENT.md
+          if-no-files-found: error
+          retention-days: 30
+      - name: Preserve managed development diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Managed-DEVELOPMENT-diagnostics-${{ github.run_id }}
+          path: |
+            build/build.log
+            build/managed-validation/managed-validation.json
+            build/managed-validation/run-*/adjacent/*.json
+            build/managed-validation/run-*/adjacent/*.txt
+            build/managed-validation/run-*/selected/*.json
+            build/managed-validation/run-*/selected/*.txt
+          if-no-files-found: warn
+          retention-days: 30

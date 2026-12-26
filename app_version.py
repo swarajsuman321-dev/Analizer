@@ -1,4 +1,4 @@
 """Visible application and artifact version."""
-VERSION = '2.5.2'
+VERSION = '2.5.3'
 
-BUILD_DATE = '2026-12-03'
+BUILD_DATE = '2026-12-08'

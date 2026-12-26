@@ -102,7 +102,16 @@ def check_fresh_csv_timing():
             for restore in (False, True):
                 # Separate empty settings prove neither run relies on prior configuration.
                 settings = root / ('restored-settings' if restore else 'fresh-settings')
-                with patch.dict(os.environ, {'ANALIZER_SETTINGS_DIR': str(settings), 'ANALIZER_OUTPUT_DIR': str(root / 'output')}):
+                settings.mkdir()
+                from app_storage import data_directory
+                from contextlib import ExitStack
+                with ExitStack() as context:
+                    context.enter_context(patch.dict(os.environ, {'ANALIZER_SETTINGS_DIR': str(settings), 'ANALIZER_OUTPUT_DIR': str(root / 'output')}))
+                    if data_directory() is not None:
+                        # Managed data routing intentionally ignores legacy env
+                        # overrides. Isolate smoke settings inside its own Temp
+                        # tree without weakening that production behavior.
+                        context.enter_context(patch('app_lifecycle.settings_directory',return_value=settings))
                     window = AdvancedStudioWindow()
                     try:
                         window.show()
@@ -186,13 +195,26 @@ def self_test():
             if window.studio.apply_preset(preset)!=2:raise RuntimeError('Channel preset roundtrip failed')
             window.studio.toggle_normalized();window.studio.toggle_normalized()
             from app_extensions import PluginManager
-            plugin=root/'smoke_plugin.py';plugin.write_text("def register_patch(manager):\n manager.custom_kpi_hooks.append(lambda frame:[('Rows',len(frame))])\n manager.custom_plot_hooks.append(lambda fig,axes,frame:axes[0].plot(frame.relative_minutes,frame.power))\n")
-            window.studio.plugins=PluginManager(root/'extensions');window.studio.plugins.install(plugin)
+            from app_storage import managed_mode
+            window.studio.plugins=PluginManager(root/'extensions')
+            if managed_mode():
+                try:
+                    window.studio.plugins.install(root/'not-created.py')
+                except PermissionError:
+                    pass
+                else:
+                    raise RuntimeError('Managed package allowed plugin installation')
+                if (root/'extensions').exists():
+                    raise RuntimeError('Managed plugin rejection wrote a plugin directory')
+            else:
+                plugin=root/'smoke_plugin.py';plugin.write_text("def register_patch(manager):\n manager.custom_kpi_hooks.append(lambda frame:[('Rows',len(frame))])\n manager.custom_plot_hooks.append(lambda fig,axes,frame:axes[0].plot(frame.relative_minutes,frame.power))\n")
+                window.studio.plugins.install(plugin)
             import pandas as pd
             from app_analysis_service import add_table,load_reference
             frame=pd.DataFrame({'relative_minutes':x,'power':np.sin(x)})
             add_table(window.store,'Smoke data',frame,sheet='Synchronized_Series')
-            dialog=window.studio.plugin_plots();app.processEvents();dialog.close()
+            if not managed_mode():
+                dialog=window.studio.plugin_plots();app.processEvents();dialog.close()
             export_full_workbook(root/'complete.xlsx',window.store,window.dashboard.state())
             if (root/'complete.xlsx').stat().st_size<100:raise RuntimeError('Complete workbook failed')
             from nptdms import TdmsWriter,ChannelObject
@@ -237,5 +259,5 @@ def self_test():
                 export_engineering(root/('engineering.'+suffix),engineering_store,[engineering])
             if list(pd.read_excel(root/'engineering.xlsx',sheet_name=None))!=SHEETS:raise RuntimeError('Engineering workbook sheets missing')
             if hasattr(window.dashboard,'quick_zoom_bar'):raise RuntimeError('Duplicate navigation controls remain')
-        return {'qt_gui_checked':True,'channels':len(window.store.channels),'csv_timing':csv_timing,'checks':['Qt startup','fresh BOM CSV timestamps and recovery timing','application and window icons','bundled version manual','separate About and User Manual windows','single header navigation and fixed hover readout','per-file channel controls','Windows product/version identity','TDMS reader and units','TDMS parameter review and saved template','whole recording removal','mouse XY hover','synthetic channel data','FFT coordinate separation','portable workspace','SVG presentation','PDF/PNG reports','interval Excel/CSV','presets','normalized tracks','extension hooks and Qt plot','full workbook','image-reference calibration','bundled appliance profiles','engineering KPI energy','engineering PDF and nine-sheet workbook']}
+        return {'qt_gui_checked':True,'channels':len(window.store.channels),'csv_timing':csv_timing,'checks':['Qt startup','fresh BOM CSV timestamps and recovery timing','application and window icons','bundled version manual','separate About and User Manual windows','single header navigation and fixed hover readout','per-file channel controls','Windows product/version identity','TDMS reader and units','TDMS parameter review and saved template','whole recording removal','mouse XY hover','synthetic channel data','FFT coordinate separation','portable workspace','SVG presentation','PDF/PNG reports','interval Excel/CSV','presets','normalized tracks','managed plugin rejection' if managed_mode() else 'extension hooks and Qt plot','full workbook','image-reference calibration','bundled appliance profiles','engineering KPI energy','engineering PDF and nine-sheet workbook']}
     finally:window.close();app.processEvents()
